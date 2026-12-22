@@ -1,0 +1,2918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Wisteria — Cozy Handheld Launcher</title>
+<style>
+  :root {
+    --bg-deep: #14101E;
+    --bg-plum: #1E182B;
+    --bg-violet: #2D2342;
+    --lilac: #B9A2E8;
+    --pearl: #E4D8F5;
+    --peach: #F3C6B8;
+    --fairy: #FFDCA8;
+    --text-main: #F4EEFB;
+    --text-soft: rgba(228, 216, 245, 0.78);
+    --text-muted: rgba(228, 216, 245, 0.52);
+    --glass: rgba(38, 30, 56, 0.52);
+    --glass-border: rgba(228, 216, 245, 0.22);
+    --ambient-r: 185;
+    --ambient-g: 162;
+    --ambient-b: 232;
+    --font-ui: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Quicksand', 'Hiragino Maru Gothic ProN', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Live Canvas Background */
+  #bg-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 0;
+  }
+
+  /* Subtle ambient reactive tint behind active tile */
+  #ambient-glow {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 48% 42% at var(--glow-x, 50%) 58%,
+        rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), 0.28) 0%,
+        rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), 0.08) 45%,
+        transparent 75%),
+      radial-gradient(ellipse 90% 60% at 50% 100%,
+        rgba(20, 16, 30, 0.52) 0%,
+        transparent 68%),
+      radial-gradient(ellipse 80% 45% at 50% 0%,
+        rgba(20, 16, 30, 0.34) 0%,
+        transparent 70%);
+    transition: background 0.65s ease;
+  }
+
+  /* Top Bar */
+  .topbar {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(14px, 2.8vh, 28px) clamp(18px, 3.6vw, 44px) 0;
+    pointer-events: none;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+    filter: drop-shadow(0 2px 12px rgba(20, 16, 30, 0.65));
+  }
+
+  .brand-icon {
+    width: clamp(26px, 3vw, 34px);
+    height: clamp(26px, 3vw, 34px);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: clamp(21px, 2.8vw, 32px);
+    font-weight: 700;
+    letter-spacing: 0.015em;
+    color: var(--pearl);
+    text-shadow: 0 2px 18px rgba(185, 162, 232, 0.4);
+    line-height: 1;
+  }
+
+  .status-pill {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 1.2vw, 14px);
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(34, 26, 52, 0.54);
+    border: 1px solid rgba(228, 216, 245, 0.22);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow:
+      0 6px 24px rgba(10, 8, 18, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    font-size: clamp(12px, 1.35vw, 15px);
+    font-weight: 600;
+    color: var(--pearl);
+    white-space: nowrap;
+  }
+
+  .status-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status-divider {
+    width: 1px;
+    height: 13px;
+    background: rgba(228, 216, 245, 0.22);
+  }
+
+  .icon-btn {
+    appearance: none;
+    border: none;
+    background: rgba(228, 216, 245, 0.06);
+    color: var(--pearl);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.2s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .icon-btn:hover {
+    background: rgba(228, 216, 245, 0.18);
+    transform: scale(1.08);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.92);
+  }
+
+  .icon-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .gamepad-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(228, 216, 245, 0.28);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .gamepad-dot.connected {
+    background: #AEE3D6;
+    box-shadow: 0 0 8px rgba(174, 227, 214, 0.85);
+  }
+
+  /* Main Stage */
+  .stage {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 clamp(14px, 3vw, 40px) clamp(26px, 6.5vh, 66px);
+    min-height: 0;
+  }
+
+  .tile-row-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Horizontal Row Layout (default) */
+  .tile-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 2.4vw, 30px);
+    width: 100%;
+    padding: 58px 16px 26px;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tile-row.scrollable {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+    padding-left: clamp(20px, 6vw, 72px);
+    padding-right: clamp(20px, 6vw, 72px);
+  }
+  .tile-row.scrollable::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Compact Carousel Layout */
+  .tile-row.carousel {
+    position: relative;
+    display: block;
+    height: clamp(240px, 36vw, 340px);
+    padding: 0;
+    overflow: visible;
+  }
+
+  .tile-slot {
+    position: relative;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    outline: none;
+    border: none;
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    font-family: inherit;
+    transition:
+      transform 0.42s cubic-bezier(0.34, 1.48, 0.64, 1),
+      opacity 0.35s ease,
+      left 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.35s ease;
+  }
+
+  .tile-row.carousel .tile-slot {
+    position: absolute;
+    top: 56%;
+    left: 50%;
+    transform-origin: center center;
+  }
+
+  /* Floating pill label above selected tile */
+  .tile-label {
+    position: absolute;
+    bottom: calc(100% + clamp(14px, 2vh, 22px));
+    left: 50%;
+    transform: translate(-50%, 8px) scale(0.92);
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(246, 239, 248, 0.92);
+    color: #2A1F3D;
+    font-size: clamp(12px, 1.4vw, 15px);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    box-shadow:
+      0 8px 26px rgba(14, 10, 24, 0.42),
+      0 0 18px rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), 0.38);
+    transition:
+      opacity 0.28s ease,
+      transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .tile-slot.selected .tile-label {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  /* Pillowy frosted glass tile */
+  .tile-card {
+    position: relative;
+    width: clamp(118px, 16.5vw, 198px);
+    height: clamp(118px, 16.5vw, 198px);
+    border-radius: clamp(24px, 3vw, 38px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1.5px solid rgba(228, 216, 245, 0.26);
+    box-shadow:
+      0 14px 34px rgba(10, 7, 18, 0.46),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -8px 20px rgba(20, 14, 34, 0.24);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition:
+      box-shadow 0.38s ease,
+      border-color 0.32s ease,
+      filter 0.32s ease;
+  }
+
+  /* Luminous pearl halo behind selected card */
+  .tile-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 42%, transparent 65%);
+    opacity: 0.72;
+  }
+
+  .tile-slot.selected .tile-card {
+    border: 2.5px solid rgba(255, 248, 255, 0.92);
+    box-shadow:
+      0 0 0 3px rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), 0.35),
+      0 0 34px 4px rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), 0.58),
+      0 18px 46px rgba(10, 7, 20, 0.6),
+      inset 0 2px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  .tile-slot:not(.selected) .tile-card {
+    filter: saturate(0.86) brightness(0.92);
+  }
+
+  .tile-slot:not(.selected):hover .tile-card {
+    filter: saturate(1) brightness(1);
+    border-color: rgba(228, 216, 245, 0.48);
+  }
+
+  .tile-row:not(.carousel) .tile-slot.selected {
+    transform: translateY(-10px) scale(1.09);
+    z-index: 4;
+    animation: cozyFloat 4.2s ease-in-out infinite;
+  }
+
+  @keyframes cozyFloat {
+    0%, 100% { transform: translateY(-10px) scale(1.09); }
+    50% { transform: translateY(-15px) scale(1.095); }
+  }
+
+  body.reduce-motion .tile-row:not(.carousel) .tile-slot.selected {
+    animation: none;
+    transform: translateY(-8px) scale(1.07);
+  }
+
+  .tile-art {
+    width: 78%;
+    height: 78%;
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 6px 12px rgba(20, 14, 34, 0.3));
+  }
+
+  /* Selected subtitle whisper */
+  .active-meta {
+    margin-top: 8px;
+    min-height: 22px;
+    text-align: center;
+    font-size: clamp(12px, 1.35vw, 14px);
+    color: var(--text-soft);
+    letter-spacing: 0.02em;
+    text-shadow: 0 2px 10px rgba(14, 10, 24, 0.8);
+    transition: opacity 0.25s ease;
+  }
+
+  /* Subtle bottom controls hint */
+  .hint-bar {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    padding: 0 16px clamp(10px, 2.2vh, 20px);
+    font-size: clamp(11px, 1.15vw, 13px);
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+    text-shadow: 0 1px 6px rgba(10, 8, 18, 0.9);
+  }
+
+  .hint-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 5px;
+    background: rgba(228, 216, 245, 0.14);
+    border: 1px solid rgba(228, 216, 245, 0.24);
+    color: var(--pearl);
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  /* Launch Overlay */
+  #launch-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 50%,
+      rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), 0.32) 0%,
+      rgba(22, 16, 36, 0.92) 55%,
+      rgba(12, 9, 20, 0.98) 100%);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #launch-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .launch-ripple {
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 2px solid rgba(228, 216, 245, 0.55);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #launch-overlay.active .launch-ripple {
+    animation: rippleOut 1.8s ease-out infinite;
+  }
+
+  #launch-overlay.active .launch-ripple.delay {
+    animation-delay: 0.6s;
+  }
+
+  @keyframes rippleOut {
+    0% { transform: scale(0.9); opacity: 0.7; }
+    100% { transform: scale(3.4); opacity: 0; }
+  }
+
+  .launch-card {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    transform: translateY(16px) scale(0.94);
+    transition: transform 0.5s cubic-bezier(0.34, 1.48, 0.64, 1);
+  }
+
+  #launch-overlay.active .launch-card {
+    transform: translateY(0) scale(1);
+  }
+
+  .launch-icon-wrap {
+    width: 120px;
+    height: 120px;
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255, 248, 255, 0.72);
+    box-shadow: 0 0 48px rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), 0.55);
+  }
+
+  .launch-title {
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 700;
+    color: var(--pearl);
+    margin: 0;
+  }
+
+  .launch-sub {
+    font-size: 14px;
+    color: var(--text-soft);
+    margin: -8px 0 6px;
+  }
+
+  .launch-progress {
+    width: 190px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(228, 216, 245, 0.16);
+    overflow: hidden;
+  }
+
+  .launch-progress-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--lilac), var(--peach), var(--pearl));
+    transition: width 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #launch-overlay.active .launch-progress-bar {
+    width: 100%;
+  }
+
+  /* Settings Modal */
+  #settings-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(14, 10, 24, 0.58);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+
+  #settings-modal.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 680px;
+    max-height: min(86vh, 680px);
+    overflow-y: auto;
+    border-radius: 28px;
+    background: linear-gradient(160deg, rgba(44, 34, 66, 0.94), rgba(24, 19, 38, 0.96));
+    border: 1.5px solid rgba(228, 216, 245, 0.24);
+    box-shadow:
+      0 26px 70px rgba(8, 5, 16, 0.72),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    padding: clamp(18px, 3vw, 28px);
+    transform: translateY(18px) scale(0.96);
+    transition: transform 0.34s cubic-bezier(0.34, 1.48, 0.64, 1);
+  }
+
+  #settings-modal.open .modal-sheet {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-sheet::-webkit-scrollbar {
+    width: 6px;
+  }
+  .modal-sheet::-webkit-scrollbar-thumb {
+    background: rgba(185, 162, 232, 0.32);
+    border-radius: 999px;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .modal-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--pearl);
+    margin: 0;
+  }
+
+  .modal-section {
+    background: rgba(228, 216, 245, 0.055);
+    border: 1px solid rgba(228, 216, 245, 0.12);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--peach);
+    margin: 0 0 10px;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 8px 0;
+  }
+
+  .setting-row + .setting-row {
+    border-top: 1px solid rgba(228, 216, 245, 0.08);
+  }
+
+  .setting-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--pearl);
+  }
+
+  .setting-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Segmented Control */
+  .segmented {
+    display: inline-flex;
+    background: rgba(16, 12, 26, 0.55);
+    border: 1px solid rgba(228, 216, 245, 0.16);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-soft);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .seg-btn.active {
+    background: linear-gradient(135deg, var(--lilac), #D9C8F5);
+    color: #211833;
+    box-shadow: 0 2px 10px rgba(185, 162, 232, 0.35);
+  }
+
+  /* Pill Switch */
+  .switch {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 999px;
+    background: rgba(228, 216, 245, 0.16);
+    cursor: pointer;
+    transition: background 0.24s ease;
+    padding: 0;
+  }
+
+  .switch.on {
+    background: linear-gradient(135deg, var(--lilac), var(--peach));
+  }
+
+  .switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #FFF9FC;
+    box-shadow: 0 2px 6px rgba(14, 10, 24, 0.35);
+    transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .switch.on::after {
+    transform: translateX(20px);
+  }
+
+  /* Volume Slider */
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 150px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 112px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(228, 216, 245, 0.2);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--pearl);
+    box-shadow: 0 0 10px rgba(185, 162, 232, 0.7);
+    border: 2px solid #2D2342;
+  }
+
+  .vol-pct {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pearl);
+    width: 34px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Cozy Buttons */
+  .cozy-btn {
+    appearance: none;
+    border: 1px solid rgba(228, 216, 245, 0.24);
+    background: rgba(228, 216, 245, 0.1);
+    color: var(--pearl);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.18s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease;
+  }
+
+  .cozy-btn:hover {
+    background: rgba(228, 216, 245, 0.2);
+    border-color: rgba(228, 216, 245, 0.42);
+    transform: translateY(-1px);
+  }
+
+  .cozy-btn:active {
+    transform: scale(0.95);
+  }
+
+  .cozy-btn.primary {
+    background: linear-gradient(135deg, var(--lilac), #D9C4F5);
+    color: #211734;
+    border-color: transparent;
+    font-weight: 700;
+  }
+
+  .cozy-btn.primary:hover {
+    filter: brightness(1.06);
+  }
+
+  .sound-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 8px;
+  }
+
+  .sound-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 12px;
+    background: rgba(16, 12, 26, 0.42);
+    border: 1px solid rgba(228, 216, 245, 0.12);
+  }
+
+  .sound-card-actions {
+    display: flex;
+    gap: 5px;
+  }
+
+  .sound-card-actions .cozy-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 5px 6px;
+    font-size: 11px;
+    border-radius: 8px;
+  }
+
+  .sound-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pearl);
+    text-align: center;
+  }
+
+  /* Add Game Form */
+  .add-game-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .text-input, .select-input {
+    flex: 1;
+    min-width: 130px;
+    border: 1px solid rgba(228, 216, 245, 0.22);
+    background: rgba(16, 12, 26, 0.55);
+    color: var(--pearl);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    outline: none;
+  }
+
+  .text-input:focus, .select-input:focus {
+    border-color: var(--lilac);
+    box-shadow: 0 0 0 2px rgba(185, 162, 232, 0.25);
+  }
+
+  .custom-games-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .custom-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(185, 162, 232, 0.16);
+    border: 1px solid rgba(228, 216, 245, 0.2);
+    font-size: 12px;
+    color: var(--pearl);
+  }
+
+  .custom-chip button {
+    border: none;
+    background: transparent;
+    color: var(--peach);
+    cursor: pointer;
+    font-weight: 700;
+    padding: 0 2px;
+    font-size: 13px;
+  }
+
+  /* Toast Notification */
+  #toast {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translate(-50%, -14px);
+    z-index: 60;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(34, 26, 52, 0.92);
+    border: 1px solid rgba(228, 216, 245, 0.28);
+    color: var(--pearl);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 28px rgba(10, 7, 18, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.48, 0.64, 1);
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* Responsive tweaks for compact phones */
+  @media (max-width: 640px) {
+    .tile-row:not(.carousel) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 44px 18px;
+      padding: 46px 12px 16px;
+      max-width: 340px;
+    }
+    .tile-card {
+      width: min(132px, 38vw);
+      height: min(132px, 38vw);
+    }
+    .tile-row:not(.carousel) .tile-slot.selected {
+      transform: translateY(-4px) scale(1.06);
+      animation: none;
+    }
+    .status-divider.hide-sm, .gamepad-dot {
+      display: none;
+    }
+    .hint-bar {
+      font-size: 11px;
+      gap: 6px 12px;
+    }
+  }
+
+  /* Native Android App Mapping Styles */
+  .map-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    flex-wrap: wrap;
+  }
+  .map-row + .map-row {
+    border-top: 1px solid rgba(228, 216, 245, 0.08);
+  }
+  .map-info {
+    flex: 1;
+    min-width: 150px;
+  }
+  .map-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-top: 3px;
+    background: rgba(174, 227, 214, 0.16);
+    color: #C7F2E8;
+    border: 1px solid rgba(174, 227, 214, 0.28);
+  }
+  .map-badge.unmapped {
+    background: rgba(243, 198, 184, 0.12);
+    color: var(--peach);
+    border-color: rgba(243, 198, 184, 0.26);
+  }
+  .uri-input {
+    width: 100%;
+    margin-top: 6px;
+    font-size: 11.5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(228, 216, 245, 0.18);
+    background: rgba(14, 10, 24, 0.48);
+    color: var(--pearl);
+    font-family: inherit;
+    outline: none;
+  }
+  .uri-input:focus {
+    border-color: var(--lilac);
+  }
+  #app-picker-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(12, 9, 20, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+  }
+  #app-picker-modal.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .app-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 46vh;
+    overflow-y: auto;
+    margin-top: 10px;
+  }
+  .app-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(228, 216, 245, 0.06);
+    border: 1px solid rgba(228, 216, 245, 0.12);
+    color: var(--pearl);
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+  .app-item:hover, .app-item:focus {
+    background: rgba(185, 162, 232, 0.2);
+    border-color: rgba(228, 216, 245, 0.36);
+    outline: none;
+  }
+  .app-item-pkg {
+    font-size: 11px;
+    color: var(--text-muted);
+    word-break: break-all;
+  }
+  .charge-bolt {
+    color: #FFDCA8;
+    font-size: 11px;
+    margin-right: 1px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="bg-canvas"></canvas>
+  <div id="ambient-glow"></div>
+
+  <header class="topbar">
+    <div class="brand" aria-label="Wisteria Launcher">
+      <!-- Delicate Lavender Sprig SVG -->
+      <svg class="brand-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M21 5C19.5 14 17.5 23 15 35" stroke="#A794C8" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="14.5" cy="11" rx="3.5" ry="2.2" transform="rotate(-28 14.5 11)" fill="#D9C8F5"/>
+        <ellipse cx="23.5" cy="12" rx="3.6" ry="2.3" transform="rotate(24 23.5 12)" fill="#B9A2E8"/>
+        <ellipse cx="13" cy="16.5" rx="3.8" ry="2.4" transform="rotate(-24 13 16.5)" fill="#C6B1F0"/>
+        <ellipse cx="22.5" cy="17.8" rx="3.9" ry="2.4" transform="rotate(22 22.5 17.8)" fill="#E4D8F5"/>
+        <ellipse cx="12" cy="22.2" rx="3.6" ry="2.3" transform="rotate(-20 12 22.2)" fill="#A890DC"/>
+        <ellipse cx="21" cy="23.5" rx="3.6" ry="2.2" transform="rotate(20 21 23.5)" fill="#CBB8F2"/>
+        <ellipse cx="19" cy="28.6" rx="2.8" ry="1.8" transform="rotate(18 19 28.6)" fill="#B9A2E8"/>
+        <circle cx="20.8" cy="7.5" r="2" fill="#E9DDF9"/>
+        <!-- Tiny sage leaves -->
+        <path d="M15.5 31C11 30.5 8.5 28 7 25.5C10.5 25.5 13.5 27.5 15.5 31Z" fill="#7D9B8B" opacity="0.9"/>
+        <path d="M16 32.5C20 31.8 23.2 29.8 25 27.5C21.5 27.5 18.2 29.3 16 32.5Z" fill="#8FB19D" opacity="0.88"/>
+      </svg>
+      <span class="brand-title">Wisteria</span>
+    </div>
+
+    <div class="status-pill" role="status" aria-live="polite">
+      <span class="gamepad-dot" id="gamepad-dot" title="Gamepad status"></span>
+      <span class="status-item" id="clock-text">10:42 PM</span>
+      <span class="status-divider hide-sm"></span>
+      <span class="status-item" title="Simulated RP6 Battery">
+        <svg width="20" height="12" viewBox="0 0 24 14" fill="none" aria-hidden="true">
+          <rect x="1" y="1.5" width="19" height="11" rx="2.5" stroke="#E4D8F5" stroke-width="1.6"/>
+          <rect x="3.2" y="3.6" width="12.2" height="6.8" rx="1.2" fill="#E4D8F5"/>
+          <path d="M21.5 4.8V9.2" stroke="#E4D8F5" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span id="battery-pct">80%</span><span id="charge-bolt" class="charge-bolt" style="display:none;">⚡</span>
+      </span>
+      <span class="status-divider"></span>
+      <button class="icon-btn" id="mute-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+        <svg id="mute-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <svg id="mute-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="quick-layout-btn" title="Switch Layout (L)" aria-label="Switch Layout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="7" width="6" height="10" rx="2"/>
+          <rect x="15" y="7" width="6" height="10" rx="2"/>
+          <rect x="9.5" y="5" width="5" height="14" rx="2" fill="rgba(228,216,245,0.22)"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="top-settings-btn" title="Settings" aria-label="Open Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="tile-row-wrapper">
+      <div class="tile-row" id="tile-row" role="listbox" aria-label="Games and Apps"></div>
+      <div class="active-meta" id="active-meta">Fire Emblem: Three Houses</div>
+    </div>
+  </main>
+
+  <footer class="hint-bar" aria-hidden="true">
+    <span class="hint-chip"><span class="kbd">←</span><span class="kbd">→</span> Navigate</span>
+    <span class="hint-chip"><span class="kbd">A</span> / <span class="kbd">Enter</span> Launch</span>
+    <span class="hint-chip"><span class="kbd">L</span>/<span class="kbd">R</span> Layout</span>
+    <span class="hint-chip"><span class="kbd">M</span> Mute</span>
+  </footer>
+
+  <!-- Launching Game Overlay -->
+  <div id="launch-overlay" role="dialog" aria-modal="true" aria-label="Launching">
+    <div class="launch-ripple"></div>
+    <div class="launch-ripple delay"></div>
+    <div class="launch-card">
+      <div class="launch-icon-wrap" id="launch-icon-wrap"></div>
+      <h2 class="launch-title" id="launch-title">Nintendo Switch</h2>
+      <p class="launch-sub" id="launch-sub">Opening Fire Emblem: Three Houses…</p>
+      <div class="launch-progress">
+        <div class="launch-progress-bar"></div>
+      </div>
+      <button class="cozy-btn" id="cancel-launch-btn" style="margin-top:10px;">Back (B / Esc)</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" role="dialog" aria-modal="true" aria-label="Wisteria Settings">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D9C8F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          Settings
+        </h2>
+        <button class="cozy-btn" id="close-settings-btn">Done (B)</button>
+      </div>
+
+      <!-- Layout & Display -->
+      <div class="modal-section">
+        <p class="section-label">Layout &amp; Motion</p>
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Home Layout</div>
+            <div class="setting-desc">Switch between clean row and focused carousel</div>
+          </div>
+          <div class="segmented" role="group" aria-label="Home Layout">
+            <button class="seg-btn active" id="layout-row-btn" data-layout="row">Horizontal Row</button>
+            <button class="seg-btn" id="layout-carousel-btn" data-layout="carousel">Compact Carousel</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Reduce Motion</div>
+            <div class="setting-desc">Calms swaying wisteria, rain speed, and tile float</div>
+          </div>
+          <button class="switch" id="motion-toggle" role="switch" aria-checked="false" aria-label="Reduce Motion"></button>
+        </div>
+      </div>
+
+      <!-- Audio & Ambience -->
+      <div class="modal-section">
+        <p class="section-label">Audio &amp; Rain Ambience</p>
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Subtle Rain Ambience</div>
+            <div class="setting-desc">Soft filtered pink-noise window rain loop</div>
+          </div>
+          <button class="switch" id="rain-toggle" role="switch" aria-checked="false" aria-label="Subtle Rain Ambience"></button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">UI Sound Volume</div>
+            <div class="setting-desc">Master level for kalimba, chimes, and rain</div>
+          </div>
+          <div class="slider-wrap">
+            <input type="range" id="volume-slider" min="0" max="100" value="72" aria-label="UI Sound Volume" />
+            <span class="vol-pct" id="volume-pct">72%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Soundboard & WAV Export -->
+      <div class="modal-section">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+          <p class="section-label" style="margin:0;">Soundboard &amp; WAV Sound Pack</p>
+          <button class="cozy-btn primary" id="download-all-wav-btn">Download All (.wav)</button>
+        </div>
+        <div class="sound-grid" id="soundboard-grid"></div>
+      </div>
+
+      <!-- Installed App Mapping (Android Native) -->
+      <div class="modal-section" id="app-mapping-section">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; flex-wrap:wrap;">
+          <p class="section-label" style="margin:0;">App Mapping (RP6)</p>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="cozy-btn" id="rescan-apps-btn">↻ Rescan</button>
+            <button type="button" class="cozy-btn" id="android-settings-btn">Android Settings</button>
+          </div>
+        </div>
+        <div id="mapping-list"></div>
+      </div>
+
+      <!-- Modular Library Expansion -->
+      <div class="modal-section">
+        <p class="section-label">Add Game (Preview Scaling)</p>
+        <form class="add-game-form" id="add-game-form">
+          <input type="text" class="text-input" id="new-game-title" placeholder="Title (e.g. Stardew Valley)" maxlength="26" required />
+          <input type="text" class="text-input" id="new-game-sub" placeholder="Subtitle (e.g. Cozy Farm Sim)" maxlength="36" />
+          <select class="select-input" id="new-game-style" aria-label="Tile Theme">
+            <option value="lavender">Lavender Dream</option>
+            <option value="peach">Warm Peach</option>
+            <option value="mint">Sage Mint</option>
+            <option value="plum">Deep Plum</option>
+          </select>
+          <button type="submit" class="cozy-btn primary">+ Add</button>
+        </form>
+        <div class="custom-games-list" id="custom-games-list"></div>
+      </div>
+    </div>
+  </div>
+
+    <!-- App Picker Modal -->
+  <div id="app-picker-modal" role="dialog" aria-modal="true" aria-label="Assign Android App">
+    <div class="modal-sheet" style="max-width:520px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="picker-title">Assign App</h2>
+        <button type="button" class="cozy-btn" id="close-picker-btn">Cancel</button>
+      </div>
+      <input type="text" class="text-input" id="picker-search" placeholder="Search installed apps…" style="width:100%;" />
+      <div class="app-list" id="picker-app-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. CUSTOM INLINE SVG ARTWORK FOR TILES
+  ========================================================= */
+  const ART = {
+    switch: `
+      <svg class="tile-art" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M38 18H55C56.1046 18 57 18.8954 57 20V100C57 101.105 56.1046 102 55 102H38C27.5066 102 19 93.4934 19 83V37C19 26.5066 27.5066 18 38 18Z" stroke="#3D2C4D" stroke-width="6.5"/>
+        <circle cx="39" cy="43" r="8.2" fill="#3D2C4D"/>
+        <circle cx="39" cy="64" r="3.4" fill="#3D2C4D"/>
+        <circle cx="39" cy="79" r="3.4" fill="#3D2C4D"/>
+        <circle cx="31.5" cy="71.5" r="3.4" fill="#3D2C4D"/>
+        <circle cx="46.5" cy="71.5" r="3.4" fill="#3D2C4D"/>
+        <path d="M67 20C67 18.8954 67.8954 18 69 18H82C92.4934 18 101 26.5066 101 37V83C101 93.4934 92.4934 102 82 102H69C67.8954 102 67 101.105 67 100V20Z" fill="#3D2C4D"/>
+        <circle cx="84" cy="64" r="9.2" fill="#F5EEF8"/>
+        <circle cx="84" cy="40" r="3.4" fill="#F5EEF8" opacity="0.88"/>
+      </svg>
+    `,
+    t6: `
+      <svg class="tile-art" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="roseGold" x1="20" y1="16" x2="100" y2="106" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#F6D5C8"/>
+            <stop offset="0.52" stop-color="#D99B8E"/>
+            <stop offset="1" stop-color="#A66D76"/>
+          </linearGradient>
+        </defs>
+        <!-- Shield crest silhouette -->
+        <path d="M60 12L94 26V58C94 82 77 98 60 108C43 98 26 82 26 58V26L60 12Z" fill="#1D1524" stroke="url(#roseGold)" stroke-width="3.2"/>
+        <path d="M60 19L87 30V57C87 77 73 91 60 100C47 91 33 77 33 57V30L60 19Z" stroke="url(#roseGold)" stroke-width="1.2" opacity="0.5"/>
+        <!-- Iconic BO2-inspired double tall numeral "II" bars -->
+        <path d="M39 36H49V78H39V36Z" fill="url(#roseGold)"/>
+        <path d="M55 36H65V78H55V36Z" fill="url(#roseGold)"/>
+        <!-- Subtle top/bottom serifs uniting BO2 II -->
+        <rect x="35" y="34" width="34" height="4.5" rx="1.2" fill="url(#roseGold)"/>
+        <rect x="35" y="76" width="34" height="4.5" rx="1.2" fill="url(#roseGold)"/>
+        <!-- Stylized "R" Requiem chevron crest right beside -->
+        <path d="M72 44H81.5C86.2 44 89 46.8 89 51C89 54.6 86.7 57.1 83 57.8L89.5 70H82L76.3 58.6H72V70H67.2V44H72ZM72 48.5V54.3H80.2C82.4 54.3 83.8 53.1 83.8 51.4C83.8 49.6 82.4 48.5 80.2 48.5H72Z" fill="#F6D5C8" opacity="0.96"/>
+        <!-- Tiny warm diamond accent -->
+        <path d="M60 85L64 89L60 93L56 89L60 85Z" fill="#FFDCA8"/>
+      </svg>
+    `,
+    petit: `
+      <svg class="tile-art" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="planetGrad" cx="38%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#F1E8FF"/>
+            <stop offset="48%" stop-color="#BA9CEB"/>
+            <stop offset="100%" stop-color="#7659AC"/>
+          </radialGradient>
+          <linearGradient id="ringGrad" x1="10" y1="74" x2="110" y2="48" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#AEE3D6" stop-opacity="0.35"/>
+            <stop offset="0.35" stop-color="#F5ECFF" stop-opacity="0.95"/>
+            <stop offset="0.72" stop-color="#D4C2F8" stop-opacity="0.9"/>
+            <stop offset="1" stop-color="#AEE3D6" stop-opacity="0.35"/>
+          </linearGradient>
+        </defs>
+        <!-- Back Ring -->
+        <path d="M16 74C13 64 31 51 56 45C81 39 103 42 106 52" stroke="url(#ringGrad)" stroke-width="7.5" stroke-linecap="round" opacity="0.62"/>
+        <!-- Soft Planet Glow -->
+        <circle cx="60" cy="63" r="30" fill="#B9A2E8" opacity="0.22"/>
+        <!-- Planet Sphere -->
+        <circle cx="60" cy="63" r="26" fill="url(#planetGrad)"/>
+        <!-- Subtle cloud bands -->
+        <path d="M38 56C46 53 56 54 68 59C75 62 81 62 84 60" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+        <path d="M40 72C49 75 62 74 75 69" stroke="#5A3F8E" stroke-width="3.2" stroke-linecap="round" opacity="0.22"/>
+        <!-- Front Ring -->
+        <path d="M16 74C19 84 41 87 66 81C91 75 109 62 106 52" stroke="url(#ringGrad)" stroke-width="7.5" stroke-linecap="round"/>
+        <!-- Cute Sprout Leaf -->
+        <path d="M60 39C60 32 59.5 27 59.5 22" stroke="#7ED6B8" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M59.5 25C51 25 46 19 46 13C53 13 58.5 17.5 59.5 25Z" fill="#9DE8CE"/>
+        <path d="M60 27C68 26 73 20 73 14.5C66 15 61 19.5 60 27Z" fill="#77CFAF"/>
+        <!-- Sparkles -->
+        <path d="M26 30L28 36L34 38L28 40L26 46L24 40L18 38L24 36L26 30Z" fill="#FFF2DA"/>
+        <path d="M94 27L95.5 31L99.5 32.5L95.5 34L94 38L92.5 34L88.5 32.5L92.5 31L94 27Z" fill="#E4D8F5"/>
+        <circle cx="96" cy="84" r="2.6" fill="#FFDCA8"/>
+        <circle cx="24" cy="88" r="2" fill="#AEE3D6"/>
+      </svg>
+    `,
+    settings: `
+      <svg class="tile-art" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gearGrad" x1="26" y1="20" x2="94" y2="100" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#F1E9FB"/>
+            <stop offset="0.55" stop-color="#B9A6D6"/>
+            <stop offset="1" stop-color="#7F6E9D"/>
+          </linearGradient>
+        </defs>
+        <path d="M51 16H69L71.5 27.5C75.1 28.8 78.4 30.7 81.3 33.1L92.5 29.5L101.5 45L92.6 52.8C93.2 55.1 93.5 57.5 93.5 60C93.5 62.5 93.2 64.9 92.6 67.2L101.5 75L92.5 90.5L81.3 86.9C78.4 89.3 75.1 91.2 71.5 92.5L69 104H51L48.5 92.5C44.9 91.2 41.6 89.3 38.7 86.9L27.5 90.5L18.5 75L27.4 67.2C26.8 64.9 26.5 62.5 26.5 60C26.5 57.5 26.8 55.1 27.4 52.8L18.5 45L27.5 29.5L38.7 33.1C41.6 30.7 44.9 28.8 48.5 27.5L51 16Z" fill="url(#gearGrad)" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="60" cy="60" r="19" fill="#52446B" stroke="rgba(244,238,251,0.55)" stroke-width="3"/>
+        <circle cx="60" cy="60" r="11" fill="#8C7AA8" opacity="0.45"/>
+      </svg>
+    `,
+    custom: (color) => `
+      <svg class="tile-art" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M60 22L68 48L94 56L68 64L60 90L52 64L26 56L52 48L60 22Z" fill="${color}" opacity="0.95"/>
+        <circle cx="88" cy="28" r="5" fill="#FFF3DC"/>
+        <circle cx="32" cy="84" r="3.5" fill="#E4D8F5" opacity="0.8"/>
+      </svg>
+    `
+  };
+
+  /* =========================================================
+     2. INITIAL STATE & TILE DATA
+  ========================================================= */
+  const CUSTOM_THEMES = {
+    lavender: {
+      bg: 'linear-gradient(155deg, rgba(190,168,236,0.72), rgba(98,78,144,0.78))',
+      glow: [185, 162, 232],
+      glyph: '#F4EEFB'
+    },
+    peach: {
+      bg: 'linear-gradient(155deg, rgba(243,198,184,0.78), rgba(145,92,102,0.82))',
+      glow: [243, 198, 184],
+      glyph: '#FFF4ED'
+    },
+    mint: {
+      bg: 'linear-gradient(155deg, rgba(174,227,214,0.68), rgba(79,112,114,0.8))',
+      glow: [174, 227, 214],
+      glyph: '#EFFCF8'
+    },
+    plum: {
+      bg: 'linear-gradient(155deg, rgba(124,96,158,0.78), rgba(44,31,64,0.9))',
+      glow: [175, 140, 212],
+      glyph: '#EBDDFB'
+    }
+  };
+
+  const BASE_TILES = [
+    {
+      id: 'switch',
+      title: 'Nintendo Switch',
+      subtitle: 'Fire Emblem: Three Houses',
+      cardBg: 'linear-gradient(155deg, rgba(246,238,247,0.92), rgba(226,210,235,0.88))',
+      glow: [228, 216, 245],
+      svg: ART.switch,
+      action: 'launch'
+    },
+    {
+      id: 't6',
+      title: 'T6 Requiem',
+      subtitle: 'Black Ops II • Android Port',
+      cardBg: 'linear-gradient(155deg, rgba(64,51,78,0.88), rgba(33,26,44,0.94))',
+      glow: [217, 155, 155],
+      svg: ART.t6,
+      action: 'launch'
+    },
+    {
+      id: 'petit',
+      title: 'Petit Planet',
+      subtitle: 'HoYoverse Cozy Life Sim',
+      cardBg: 'linear-gradient(155deg, rgba(186,164,234,0.68), rgba(114,96,168,0.76))',
+      glow: [174, 227, 214],
+      svg: ART.petit,
+      action: 'launch'
+    },
+    {
+      id: 'settings',
+      title: 'Settings',
+      subtitle: 'Layout, Rain Ambience & Sound Pack',
+      cardBg: 'linear-gradient(155deg, rgba(154,136,184,0.7), rgba(88,74,116,0.78))',
+      glow: [164, 146, 204],
+      svg: ART.settings,
+      action: 'settings'
+    }
+  ];
+
+  const state = {
+    tiles: [...BASE_TILES],
+    customTiles: [],
+    selectedIndex: 0,
+    layout: 'row', // 'row' | 'carousel'
+    muted: false,
+    rainOn: false,
+    reduceMotion: false,
+    volume: 0.72,
+    settingsOpen: false,
+    launching: false,
+    scaleStep: 0
+  };
+
+  // Safe localStorage restore
+  try {
+    const saved = JSON.parse(localStorage.getItem('wisteria_prefs_v1') || '{}');
+    if (saved.layout === 'row' || saved.layout === 'carousel') state.layout = saved.layout;
+    if (typeof saved.volume === 'number') state.volume = Math.max(0, Math.min(1, saved.volume));
+    if (typeof saved.reduceMotion === 'boolean') state.reduceMotion = saved.reduceMotion;
+    if (typeof saved.muted === 'boolean') state.muted = saved.muted;
+    if (Array.isArray(saved.customTiles)) {
+      state.customTiles = saved.customTiles.slice(0, 8);
+      rebuildTiles();
+    }
+  } catch (_) {}
+
+  function savePrefs() {
+    try {
+      localStorage.setItem('wisteria_prefs_v1', JSON.stringify({
+        layout: state.layout,
+        volume: state.volume,
+        reduceMotion: state.reduceMotion,
+        muted: state.muted,
+        customTiles: state.customTiles
+      }));
+    } catch (_) {}
+  }
+
+  function rebuildTiles() {
+    const settingsTile = BASE_TILES[3];
+    const mapped = state.customTiles.map(ct => {
+      const th = CUSTOM_THEMES[ct.theme] || CUSTOM_THEMES.lavender;
+      return {
+        id: ct.id,
+        title: ct.title,
+        subtitle: ct.subtitle || 'Custom Entry',
+        cardBg: th.bg,
+        glow: th.glow,
+        svg: ART.custom(th.glyph),
+        action: 'launch',
+        custom: true
+      };
+    });
+    state.tiles = [BASE_TILES[0], BASE_TILES[1], BASE_TILES[2], ...mapped, settingsTile];
+    if (state.selectedIndex >= state.tiles.length) {
+      state.selectedIndex = state.tiles.length - 1;
+    }
+  }
+
+  /* =========================================================
+     3. COZY WEB AUDIO SOUND ENGINE + WAV EXPORTER
+  ========================================================= */
+  // Dreamy F-major / D-minor pentatonic scale frequencies (Hz)
+  const PENTATONIC = [698.46, 783.99, 880.00, 1046.50, 1174.66, 1396.91, 880.00, 783.99];
+
+  const AudioEngine = {
+    ctx: null,
+    masterGain: null,
+    rainGain: null,
+    rainSource: null,
+
+    ensure() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = state.muted ? 0 : state.volume;
+        this.masterGain.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    },
+
+    updateVolume() {
+      if (!this.ctx || !this.masterGain) return;
+      const now = this.ctx.currentTime;
+      const target = state.muted ? 0 : state.volume;
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.setTargetAtTime(target, now, 0.04);
+    },
+
+    setRain(enabled) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      if (enabled && !this.rainSource) {
+        // Generate 3s seamless pink noise buffer
+        const len = ctx.sampleRate * 3;
+        const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = buf.getChannelData(ch);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.06;
+            b6 = white * 0.115926;
+          }
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+
+        // Soft muffled window pane filtering
+        const lowpass = ctx.createBiquadFilter();
+        lowpass.type = 'lowpass';
+        lowpass.frequency.value = 1150;
+        lowpass.Q.value = 0.6;
+
+        const highpass = ctx.createBiquadFilter();
+        highpass.type = 'highpass';
+        highpass.frequency.value = 180;
+
+        this.rainGain = ctx.createGain();
+        this.rainGain.gain.value = 0.0001;
+
+        src.connect(lowpass);
+        lowpass.connect(highpass);
+        highpass.connect(this.rainGain);
+        this.rainGain.connect(this.masterGain);
+        src.start();
+        this.rainSource = src;
+      }
+
+      if (this.rainGain) {
+        const now = ctx.currentTime;
+        this.rainGain.gain.cancelScheduledValues(now);
+        this.rainGain.gain.setTargetAtTime(enabled ? 0.32 : 0.0001, now, 0.35);
+      }
+    },
+
+    // Schedule sounds onto any AudioContext or OfflineAudioContext
+    scheduleSound(ctx, dest, name, opts = {}) {
+      const now = opts.startTime ?? ctx.currentTime;
+
+      if (name === 'navigate') {
+        const freq = opts.freq || PENTATONIC[state.scaleStep % PENTATONIC.length];
+        if (!opts.fixedFreq) state.scaleStep = (state.scaleStep + 1) % PENTATONIC.length;
+
+        // Soft kalimba / music-box pluck
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const g = ctx.createGain();
+        const lp = ctx.createBiquadFilter();
+
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(2800, now);
+        lp.frequency.exponentialRampToValueAtTime(900, now + 0.28);
+
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.24, now + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
+
+        const g2 = ctx.createGain();
+        g2.gain.value = 0.2;
+
+        osc1.connect(lp);
+        osc2.connect(g2);
+        g2.connect(lp);
+        lp.connect(g);
+        g.connect(dest);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.38);
+        osc2.stop(now + 0.38);
+      } else if (name === 'confirm') {
+        // Warm layered bell chime (fundamental + fifth) with gentle sparkle tail
+        const notes = [523.25, 783.99, 1046.50, 1567.98];
+        notes.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = idx === 3 ? 'sine' : (idx === 0 ? 'sine' : 'triangle');
+          const t0 = now + idx * 0.028;
+          osc.frequency.setValueAtTime(f, t0);
+          const peak = idx === 0 ? 0.22 : (idx === 1 ? 0.14 : (idx === 2 ? 0.09 : 0.045));
+          const decay = idx === 3 ? 0.95 : 0.68;
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(peak, t0 + 0.014);
+          g.gain.exponentialRampToValueAtTime(0.0006, t0 + decay);
+          osc.connect(g);
+          g.connect(dest);
+          osc.start(t0);
+          osc.stop(t0 + decay + 0.06);
+        });
+      } else if (name === 'back') {
+        // Pillowy muted low wooden/synth pop
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        const lp = ctx.createBiquadFilter();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(165, now + 0.14);
+        lp.type = 'lowpass';
+        lp.frequency.value = 640;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.28, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.18);
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(dest);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      } else if (name === 'launch') {
+        // Dreamy airy chime swell + rising shimmer whoosh
+        const chord = [349.23, 440.00, 523.25, 659.25, 880.00];
+        chord.forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          const t0 = now + i * 0.065;
+          osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, t0);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.006, t0 + 1.2);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.11, t0 + 0.16);
+          g.gain.exponentialRampToValueAtTime(0.0005, t0 + 1.45);
+          osc.connect(g);
+          g.connect(dest);
+          osc.start(t0);
+          osc.stop(t0 + 1.55);
+        });
+        // Soft shimmer noise swell
+        const nLen = Math.floor(ctx.sampleRate * 1.3);
+        const nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+        const ch = nBuf.getChannelData(0);
+        for (let i = 0; i < nLen; i++) ch[i] = Math.random() * 2 - 1;
+        const nSrc = ctx.createBufferSource();
+        nSrc.buffer = nBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(750, now);
+        bp.frequency.exponentialRampToValueAtTime(2600, now + 0.95);
+        bp.Q.value = 1.6;
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.0001, now);
+        ng.gain.linearRampToValueAtTime(0.08, now + 0.32);
+        ng.gain.exponentialRampToValueAtTime(0.0004, now + 1.25);
+        nSrc.connect(bp);
+        bp.connect(ng);
+        ng.connect(dest);
+        nSrc.start(now);
+        nSrc.stop(now + 1.3);
+      } else if (name === 'toggle') {
+        // Tiny delicate glassy raindrop click
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1180, now);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.065);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.2, now + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.11);
+        osc.connect(g);
+        g.connect(dest);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      }
+    },
+
+    play(name) {
+      if (state.muted) return;
+      const ctx = this.ensure();
+      if (!ctx) return;
+      this.scheduleSound(ctx, this.masterGain, name);
+    },
+
+    async exportWav(name) {
+      const durations = { navigate: 0.45, confirm: 1.1, back: 0.28, launch: 1.7, toggle: 0.18 };
+      const sampleRate = 44100;
+      const dur = durations[name] || 0.6;
+      const OffAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if (!OffAC) {
+        showToast('Offline audio export not supported in this browser');
+        return;
+      }
+      const off = new OffAC(2, Math.ceil(sampleRate * dur), sampleRate);
+      this.scheduleSound(off, off.destination, name, { startTime: 0.01, fixedFreq: true, freq: 880 });
+      const rendered = await off.startRendering();
+      const wavBlob = audioBufferToWav(rendered);
+      const url = URL.createObjectURL(wavBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wisteria_${name}.wav`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+  };
+
+  function audioBufferToWav(buffer) {
+    const numCh = buffer.numberOfChannels;
+    const sampleRate = buffer.sampleRate;
+    const length = buffer.length * numCh * 2;
+    const arrayBuffer = new ArrayBuffer(44 + length);
+    const view = new DataView(arrayBuffer);
+    const writeStr = (off, str) => {
+      for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+    };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + length, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, numCh, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * numCh * 2, true);
+    view.setUint16(32, numCh * 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, length, true);
+
+    const channels = [];
+    for (let c = 0; c < numCh; c++) channels.push(buffer.getChannelData(c));
+    let offset = 44;
+    for (let i = 0; i < buffer.length; i++) {
+      for (let c = 0; c < numCh; c++) {
+        const s = Math.max(-1, Math.min(1, channels[c][i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        offset += 2;
+      }
+    }
+    return new Blob([view], { type: 'audio/wav' });
+  }
+
+  /* =========================================================
+     4. UI RENDERING & INTERACTION
+  ========================================================= */
+  const tileRowEl = document.getElementById('tile-row');
+  const activeMetaEl = document.getElementById('active-meta');
+  const ambientGlowEl = document.getElementById('ambient-glow');
+  const launchOverlay = document.getElementById('launch-overlay');
+  const settingsModal = document.getElementById('settings-modal');
+  const toastEl = document.getElementById('toast');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function updateAmbientGlow() {
+    const active = state.tiles[state.selectedIndex];
+    if (!active) return;
+    const [r, g, b] = active.glow;
+    document.documentElement.style.setProperty('--ambient-r', r);
+    document.documentElement.style.setProperty('--ambient-g', g);
+    document.documentElement.style.setProperty('--ambient-b', b);
+    const pct = state.tiles.length > 1
+      ? 24 + (state.selectedIndex / (state.tiles.length - 1)) * 52
+      : 50;
+    ambientGlowEl.style.setProperty('--glow-x', state.layout === 'carousel' ? '50%' : `${pct}%`);
+    activeMetaEl.textContent = active.subtitle;
+  }
+
+  function renderTiles() {
+    tileRowEl.innerHTML = '';
+    const isCarousel = state.layout === 'carousel';
+    tileRowEl.classList.toggle('carousel', isCarousel);
+    tileRowEl.classList.toggle('scrollable', !isCarousel && state.tiles.length > 4);
+
+    state.tiles.forEach((tile, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tile-slot' + (idx === state.selectedIndex ? ' selected' : '');
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', idx === state.selectedIndex ? 'true' : 'false');
+      btn.setAttribute('aria-label', `${tile.title} — ${tile.subtitle}`);
+      btn.dataset.index = String(idx);
+
+      btn.innerHTML = `
+        <span class="tile-label">${escapeHtml(tile.title)}</span>
+        <span class="tile-card" style="background: ${tile.cardBg};">${tile.svg}</span>
+      `;
+
+      // Hover selects with gentle kalimba sound (desktop)
+      btn.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse' || state.settingsOpen || state.launching) return;
+        if (state.selectedIndex !== idx) {
+          selectTile(idx, true);
+        }
+      });
+
+      btn.addEventListener('click', () => {
+        AudioEngine.ensure();
+        if (state.selectedIndex !== idx) {
+          selectTile(idx, true);
+        } else {
+          activateSelected();
+        }
+      });
+
+      tileRowEl.appendChild(btn);
+    });
+
+    if (isCarousel) applyCarouselTransforms();
+    updateAmbientGlow();
+  }
+
+  function applyCarouselTransforms() {
+    const slots = tileRowEl.querySelectorAll('.tile-slot');
+    const total = slots.length;
+    const isSmall = window.innerWidth < 640;
+    const step = isSmall ? 128 : Math.min(235, window.innerWidth * 0.21);
+
+    slots.forEach((el, idx) => {
+      // Shortest circular offset
+      let off = idx - state.selectedIndex;
+      if (off > total / 2) off -= total;
+      if (off < -total / 2) off += total;
+
+      const abs = Math.abs(off);
+      const scale = abs === 0 ? 1.12 : (abs === 1 ? 0.8 : 0.62);
+      const opacity = abs === 0 ? 1 : (abs === 1 ? 0.78 : (abs === 2 ? 0.36 : 0));
+      const yShift = abs === 0 ? -12 : (abs === 1 ? 10 : 28);
+      const z = 10 - abs;
+
+      el.style.transform = `translate(-50%, -50%) translate(${off * step}px, ${yShift}px) scale(${scale})`;
+      el.style.opacity = String(opacity);
+      el.style.zIndex = String(z);
+      el.style.pointerEvents = abs <= 2 ? 'auto' : 'none';
+    });
+  }
+
+  function selectTile(idx, playSound = true) {
+    const total = state.tiles.length;
+    const next = ((idx % total) + total) % total;
+    if (next === state.selectedIndex) return;
+    state.selectedIndex = next;
+
+    const slots = tileRowEl.querySelectorAll('.tile-slot');
+    slots.forEach((el, i) => {
+      const sel = i === state.selectedIndex;
+      el.classList.toggle('selected', sel);
+      el.setAttribute('aria-selected', sel ? 'true' : 'false');
+      if (sel && tileRowEl.classList.contains('scrollable')) {
+        el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    });
+
+    if (state.layout === 'carousel') applyCarouselTransforms();
+    updateAmbientGlow();
+    if (playSound) AudioEngine.play('navigate');
+  }
+
+  function activateSelected() {
+    const tile = state.tiles[state.selectedIndex];
+    if (!tile) return;
+    if (tile.action === 'settings') {
+      openSettings();
+    } else {
+      AudioEngine.play('launch');
+      state.launching = true;
+      document.getElementById('launch-icon-wrap').innerHTML = tile.svg;
+      document.getElementById('launch-icon-wrap').style.background = tile.cardBg;
+      document.getElementById('launch-title').textContent = tile.title;
+      document.getElementById('launch-sub').textContent = `Opening ${tile.subtitle}…`;
+      launchOverlay.classList.add('active');
+    }
+  }
+
+  function closeLaunch() {
+    if (!state.launching) return;
+    AudioEngine.play('back');
+    state.launching = false;
+    launchOverlay.classList.remove('active');
+  }
+
+  function openSettings() {
+    AudioEngine.play('confirm');
+    state.settingsOpen = true;
+    settingsModal.classList.add('open');
+  }
+
+  function closeSettings() {
+    if (!state.settingsOpen) return;
+    AudioEngine.play('back');
+    state.settingsOpen = false;
+    settingsModal.classList.remove('open');
+  }
+
+  function setLayout(mode, quiet = false) {
+    state.layout = mode;
+    document.getElementById('layout-row-btn').classList.toggle('active', mode === 'row');
+    document.getElementById('layout-carousel-btn').classList.toggle('active', mode === 'carousel');
+    renderTiles();
+    savePrefs();
+    if (!quiet) {
+      AudioEngine.play('toggle');
+      showToast(mode === 'row' ? 'Layout: Horizontal Row' : 'Layout: Compact Carousel');
+    }
+  }
+
+  function toggleMute() {
+    state.muted = !state.muted;
+    document.getElementById('mute-icon-on').style.display = state.muted ? 'none' : '';
+    document.getElementById('mute-icon-off').style.display = state.muted ? '' : 'none';
+    AudioEngine.updateVolume();
+    savePrefs();
+    if (!state.muted) AudioEngine.play('toggle');
+    showToast(state.muted ? 'Audio Muted' : 'Audio On');
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  /* =========================================================
+     5. SETTINGS CONTROLS, SOUNDBOARD & ADD GAME
+  ========================================================= */
+  document.getElementById('mute-btn').addEventListener('click', toggleMute);
+  document.getElementById('quick-layout-btn').addEventListener('click', () => {
+    setLayout(state.layout === 'row' ? 'carousel' : 'row');
+  });
+  document.getElementById('top-settings-btn').addEventListener('click', () => {
+    if (state.settingsOpen) closeSettings();
+    else openSettings();
+  });
+  document.getElementById('close-settings-btn').addEventListener('click', closeSettings);
+  document.getElementById('cancel-launch-btn').addEventListener('click', closeLaunch);
+
+  settingsModal.addEventListener('click', (e) => {
+    if (e.target === settingsModal) closeSettings();
+  });
+
+  document.getElementById('layout-row-btn').addEventListener('click', () => setLayout('row'));
+  document.getElementById('layout-carousel-btn').addEventListener('click', () => setLayout('carousel'));
+
+  const rainToggle = document.getElementById('rain-toggle');
+  rainToggle.addEventListener('click', () => {
+    state.rainOn = !state.rainOn;
+    rainToggle.classList.toggle('on', state.rainOn);
+    rainToggle.setAttribute('aria-checked', String(state.rainOn));
+    AudioEngine.setRain(state.rainOn);
+    AudioEngine.play('toggle');
+    showToast(state.rainOn ? 'Rain Ambience On' : 'Rain Ambience Off');
+  });
+
+  const motionToggle = document.getElementById('motion-toggle');
+  function applyMotionUI() {
+    document.body.classList.toggle('reduce-motion', state.reduceMotion);
+    motionToggle.classList.toggle('on', state.reduceMotion);
+    motionToggle.setAttribute('aria-checked', String(state.reduceMotion));
+  }
+  motionToggle.addEventListener('click', () => {
+    state.reduceMotion = !state.reduceMotion;
+    applyMotionUI();
+    savePrefs();
+    AudioEngine.play('toggle');
+  });
+
+  const volSlider = document.getElementById('volume-slider');
+  const volPct = document.getElementById('volume-pct');
+  volSlider.value = String(Math.round(state.volume * 100));
+  volPct.textContent = `${Math.round(state.volume * 100)}%`;
+  volSlider.addEventListener('input', () => {
+    state.volume = Number(volSlider.value) / 100;
+    volPct.textContent = `${volSlider.value}%`;
+    AudioEngine.updateVolume();
+    savePrefs();
+  });
+
+  // Soundboard + Individual WAV download buttons
+  const SOUNDS = [
+    { id: 'navigate', label: 'Navigate' },
+    { id: 'confirm', label: 'Confirm' },
+    { id: 'back', label: 'Back' },
+    { id: 'launch', label: 'Launch' },
+    { id: 'toggle', label: 'Toggle' }
+  ];
+
+  const sbGrid = document.getElementById('soundboard-grid');
+  SOUNDS.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'sound-card';
+    card.innerHTML = `
+      <div class="sound-label">${s.label}</div>
+      <div class="sound-card-actions">
+        <button type="button" class="cozy-btn" data-play="${s.id}" title="Play ${s.label}">▶ Play</button>
+        <button type="button" class="cozy-btn" data-wav="${s.id}" title="Download wisteria_${s.id}.wav">↓ WAV</button>
+      </div>
+    `;
+    sbGrid.appendChild(card);
+  });
+
+  sbGrid.addEventListener('click', (e) => {
+    const playBtn = e.target.closest('[data-play]');
+    const wavBtn = e.target.closest('[data-wav]');
+    if (playBtn) {
+      AudioEngine.ensure();
+      if (state.muted) showToast('Unmute audio to preview sounds');
+      AudioEngine.play(playBtn.dataset.play);
+    } else if (wavBtn) {
+      const id = wavBtn.dataset.wav;
+      AudioEngine.exportWav(id).then(() => showToast(`Saved wisteria_${id}.wav`));
+    }
+  });
+
+  document.getElementById('download-all-wav-btn').addEventListener('click', async () => {
+    showToast('Generating 5 WAV sound bites…');
+    for (const s of SOUNDS) {
+      await AudioEngine.exportWav(s.id);
+      await new Promise(r => setTimeout(r, 260));
+    }
+    showToast('Wisteria WAV Sound Pack downloaded!');
+  });
+
+  // Add Game Form & Custom Chips
+  const customListEl = document.getElementById('custom-games-list');
+  function renderCustomChips() {
+    customListEl.innerHTML = '';
+    state.customTiles.forEach(ct => {
+      const chip = document.createElement('span');
+      chip.className = 'custom-chip';
+      chip.innerHTML = `${escapeHtml(ct.title)} <button type="button" data-remove="${ct.id}" aria-label="Remove ${escapeHtml(ct.title)}">×</button>`;
+      customListEl.appendChild(chip);
+    });
+  }
+
+  customListEl.addEventListener('click', (e) => {
+    const rm = e.target.closest('[data-remove]');
+    if (!rm) return;
+    const id = rm.dataset.remove;
+    state.customTiles = state.customTiles.filter(x => x.id !== id);
+    rebuildTiles();
+    renderTiles();
+    renderCustomChips();
+    savePrefs();
+    AudioEngine.play('back');
+  });
+
+  document.getElementById('add-game-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const titleInput = document.getElementById('new-game-title');
+    const subInput = document.getElementById('new-game-sub');
+    const styleSel = document.getElementById('new-game-style');
+    const title = titleInput.value.trim();
+    if (!title) return;
+    state.customTiles.push({
+      id: 'custom_' + Date.now(),
+      title,
+      subtitle: subInput.value.trim() || 'Added to Wisteria',
+      theme: styleSel.value
+    });
+    titleInput.value = '';
+    subInput.value = '';
+    rebuildTiles();
+    renderTiles();
+    renderCustomChips();
+    savePrefs();
+    AudioEngine.play('confirm');
+    showToast(`Added ${title}`);
+  });
+
+  /* =========================================================
+     6. KEYBOARD & HTML5 GAMEPAD API CONTROLS
+  ========================================================= */
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+    if (e.key === 'Escape' || (e.key === 'Backspace' && !typing)) {
+      if (state.launching) { e.preventDefault(); closeLaunch(); return; }
+      if (state.settingsOpen) { e.preventDefault(); closeSettings(); return; }
+    }
+    if (typing) return;
+
+    if (e.key === 'm' || e.key === 'M') {
+      toggleMute();
+      return;
+    }
+    if (e.key === 'l' || e.key === 'L') {
+      if (!state.launching) setLayout(state.layout === 'row' ? 'carousel' : 'row');
+      return;
+    }
+
+    if (state.settingsOpen || state.launching) return;
+
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+      e.preventDefault();
+      selectTile(state.selectedIndex + 1, true);
+    } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+      e.preventDefault();
+      selectTile(state.selectedIndex - 1, true);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      activateSelected();
+    }
+  });
+
+  // HTML5 Gamepad API polling (works with RP6 / Xbox / Switch / PlayStation pads)
+  const gamepadDot = document.getElementById('gamepad-dot');
+  let lastMoveTime = 0;
+  let prevButtons = {};
+
+  window.addEventListener('gamepadconnected', () => {
+    gamepadDot.classList.add('connected');
+    showToast('Controller connected');
+  });
+  window.addEventListener('gamepaddisconnected', () => {
+    gamepadDot.classList.remove('connected');
+  });
+
+  function pollGamepad(now) {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    const pad = pads.find(Boolean);
+    if (!pad) return;
+    if (!gamepadDot.classList.contains('connected')) gamepadDot.classList.add('connected');
+
+    const axisX = pad.axes[0] || 0;
+    const leftPressed = (pad.buttons[14] && pad.buttons[14].pressed) || axisX < -0.55;
+    const rightPressed = (pad.buttons[15] && pad.buttons[15].pressed) || axisX > 0.55;
+
+    if (!state.settingsOpen && !state.launching && (leftPressed || rightPressed)) {
+      if (now - lastMoveTime > 200) {
+        AudioEngine.ensure();
+        selectTile(state.selectedIndex + (rightPressed ? 1 : -1), true);
+        lastMoveTime = now;
+      }
+    }
+
+    const pressed = (idx) => {
+      const cur = !!(pad.buttons[idx] && pad.buttons[idx].pressed);
+      const was = !!prevButtons[idx];
+      prevButtons[idx] = cur;
+      return cur && !was;
+    };
+
+    if (pressed(0)) { // A / Confirm
+      AudioEngine.ensure();
+      if (!state.settingsOpen && !state.launching) activateSelected();
+    }
+    if (pressed(1)) { // B / Back
+      AudioEngine.ensure();
+      if (state.launching) closeLaunch();
+      else if (state.settingsOpen) closeSettings();
+    }
+    if (pressed(4) || pressed(5)) { // L / R Layout toggle
+      if (!state.launching) setLayout(state.layout === 'row' ? 'carousel' : 'row');
+    }
+  }
+
+  /* =========================================================
+     7. LIVE CLOCK
+  ========================================================= */
+  const clockEl = document.getElementById('clock-text');
+  function updateClock() {
+    const d = new Date();
+    clockEl.textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+  updateClock();
+  setInterval(updateClock, 10000);
+
+  /* =========================================================
+     8. DREAMY RAINY WISTERIA WINDOW CANVAS 2D SCENE
+  ========================================================= */
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W = 1280, H = 720, dpr = 1;
+
+  // Scene particles
+  let raindrops = [];
+  let staticDrops = [];
+  let bokehOrbs = [];
+  let fairyLights = [];
+  let wisteriaClusters = [];
+
+  function initScene() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Raindrops trickling down window glass
+    raindrops = Array.from({ length: 68 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H * 0.85,
+      len: 10 + Math.random() * 26,
+      speed: 22 + Math.random() * 58,
+      r: 1.1 + Math.random() * 1.9,
+      wobble: Math.random() * Math.PI * 2,
+      alpha: 0.22 + Math.random() * 0.34
+    }));
+
+    // Subtle tiny resting droplets on glass
+    staticDrops = Array.from({ length: 85 }, () => ({
+      x: W * (0.12 + Math.random() * 0.76),
+      y: H * (0.04 + Math.random() * 0.76),
+      r: 0.8 + Math.random() * 2.1,
+      a: 0.14 + Math.random() * 0.28
+    }));
+
+    // Soft floating bokeh orbs
+    bokehOrbs = Array.from({ length: 24 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H * 0.85,
+      r: 10 + Math.random() * 34,
+      vx: (Math.random() - 0.5) * 6,
+      vy: (Math.random() - 0.5) * 4,
+      phase: Math.random() * Math.PI * 2,
+      warm: Math.random() > 0.42
+    }));
+
+    // String fairy lights draping gently across window top & sides
+    fairyLights = [];
+    const drape = (x0, y0, x1, y1, sag, count) => {
+      for (let i = 0; i <= count; i++) {
+        const t = i / count;
+        const x = x0 + (x1 - x0) * t;
+        const y = y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * sag;
+        fairyLights.push({
+          x, y,
+          r: 3 + Math.random() * 2.4,
+          phase: Math.random() * Math.PI * 2,
+          speed: 1.1 + Math.random() * 1.4
+        });
+      }
+    };
+    drape(W * 0.04, H * 0.06, W * 0.44, H * 0.02, H * 0.09, 7);
+    drape(W * 0.48, H * 0.02, W * 0.96, H * 0.11, H * 0.11, 8);
+    drape(W * 0.09, H * 0.22, W * 0.2, H * 0.68, H * 0.04, 6);
+    drape(W * 0.89, H * 0.2, W * 0.78, H * 0.68, -H * 0.03, 6);
+
+    // Hanging wisteria blossom clusters along top window frame
+    wisteriaClusters = [
+      { x: W * 0.23, y: 0, len: H * 0.28, strands: 5, hue: 0 },
+      { x: W * 0.35, y: 0, len: H * 0.32, strands: 6, hue: 1 },
+      { x: W * 0.45, y: 0, len: H * 0.19, strands: 4, hue: 0 },
+      { x: W * 0.60, y: 0, len: H * 0.24, strands: 4, hue: 1 },
+      { x: W * 0.73, y: 0, len: H * 0.30, strands: 5, hue: 0 },
+      { x: W * 0.85, y: 0, len: H * 0.20, strands: 4, hue: 1 }
+    ];
+  }
+
+  function drawWisteria(time, motionScale) {
+    for (const c of wisteriaClusters) {
+      for (let s = 0; s < c.strands; s++) {
+        const sx = c.x + (s - (c.strands - 1) / 2) * 19;
+        const slen = c.len * (0.68 + ((s * 37) % 10) * 0.045);
+        const sway = Math.sin(time * 0.75 + s * 0.9 + c.x * 0.01) * 7 * motionScale;
+
+        // Soft hanging vine stem
+        ctx.strokeStyle = 'rgba(116, 98, 138, 0.38)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(sx, 0);
+        ctx.quadraticCurveTo(sx + sway * 0.45, slen * 0.5, sx + sway, slen);
+        ctx.stroke();
+
+        // Layered blossom petals tapering downwards
+        const steps = Math.floor(slen / 11);
+        for (let i = 0; i < steps; i++) {
+          const t = i / Math.max(1, steps - 1);
+          const bx = sx + sway * t * t;
+          const by = i * 11 + 6;
+          const rad = (1 - t * 0.62) * (8.5 + Math.sin(i * 1.7 + s) * 2.2);
+
+          const col = c.hue === 0
+            ? (i % 2 === 0 ? 'rgba(196, 166, 236, 0.68)' : 'rgba(148, 118, 198, 0.64)')
+            : (i % 2 === 0 ? 'rgba(216, 188, 244, 0.66)' : 'rgba(164, 132, 208, 0.62)');
+
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.ellipse(bx - 3, by, rad * 0.68, rad * 0.52, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(bx + 3.5, by + 2, rad * 0.64, rad * 0.5, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  }
+
+  function drawScene(tMs) {
+    const time = tMs * 0.001;
+    const motionScale = state.reduceMotion ? 0.16 : 1;
+
+    // 1. Dreamy plum-indigo twilight sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#14101E');
+    sky.addColorStop(0.28, '#231B36');
+    sky.addColorStop(0.62, '#352A50');
+    sky.addColorStop(0.84, '#241B35');
+    sky.addColorStop(1, '#14101E');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle moonlit violet cloud glow behind window
+    const moonGlow = ctx.createRadialGradient(W * 0.52, H * 0.28, 20, W * 0.52, H * 0.34, W * 0.45);
+    moonGlow.addColorStop(0, 'rgba(196, 178, 232, 0.22)');
+    moonGlow.addColorStop(0.45, 'rgba(128, 108, 178, 0.12)');
+    moonGlow.addColorStop(1, 'rgba(20, 16, 30, 0)');
+    ctx.fillStyle = moonGlow;
+    ctx.fillRect(0, 0, W, H);
+
+    // Distant blurred town silhouettes outside window
+    ctx.fillStyle = 'rgba(22, 16, 36, 0.55)';
+    const horizon = H * 0.72;
+    const blds = [
+      [0.14, 0.09, 0.18], [0.24, 0.07, 0.13], [0.33, 0.08, 0.2],
+      [0.44, 0.11, 0.14], [0.57, 0.08, 0.22], [0.68, 0.09, 0.16], [0.79, 0.1, 0.21]
+    ];
+    for (const [bx, bw, bh] of blds) {
+      ctx.fillRect(W * bx, horizon - H * bh, W * bw, H * bh + 20);
+    }
+
+    // Soft blurred warm city window dots
+    ctx.fillStyle = 'rgba(255, 220, 168, 0.24)';
+    for (let i = 0; i < 16; i++) {
+      const lx = W * (0.17 + ((i * 43) % 68) / 100);
+      const ly = H * (0.56 + ((i * 19) % 16) / 100);
+      ctx.beginPath();
+      ctx.arc(lx, ly, 2.2 + (i % 3), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Raindrops trickling down glass panes (clipped to window area)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(W * 0.12, 0, W * 0.76, H * 0.76);
+    ctx.clip();
+
+    // Resting tiny condensation drops
+    for (const d of staticDrops) {
+      ctx.fillStyle = `rgba(232, 222, 250, ${d.a})`;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Moving droplets with soft refraction streak
+    for (const r of raindrops) {
+      r.y += (r.speed * 0.016) * motionScale;
+      if (r.y > H * 0.78) {
+        r.y = -20;
+        r.x = W * (0.12 + Math.random() * 0.76);
+      }
+      const dx = Math.sin(r.y * 0.04 + r.wobble) * 1.4;
+      const g = ctx.createLinearGradient(r.x, r.y - r.len, r.x + dx, r.y);
+      g.addColorStop(0, 'rgba(228, 216, 245, 0)');
+      g.addColorStop(1, `rgba(240, 232, 255, ${r.alpha})`);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = r.r * 0.85;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(r.x, r.y - r.len);
+      ctx.lineTo(r.x + dx, r.y);
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(255, 248, 255, ${r.alpha + 0.12})`;
+      ctx.beginPath();
+      ctx.arc(r.x + dx, r.y, r.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 3. Soft drifting bokeh orbs
+    for (const orb of bokehOrbs) {
+      orb.x += orb.vx * 0.016 * motionScale;
+      orb.y += orb.vy * 0.016 * motionScale;
+      if (orb.x < -50) orb.x = W + 50;
+      if (orb.x > W + 50) orb.x = -50;
+      if (orb.y < -50) orb.y = H * 0.85;
+      if (orb.y > H * 0.88) orb.y = -40;
+      const pulse = 0.75 + Math.sin(time * 0.9 + orb.phase) * 0.25;
+      const bg = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, orb.r);
+      if (orb.warm) {
+        bg.addColorStop(0, `rgba(255, 220, 168, ${0.14 * pulse})`);
+        bg.addColorStop(0.6, `rgba(243, 198, 184, ${0.05 * pulse})`);
+      } else {
+        bg.addColorStop(0, `rgba(205, 184, 245, ${0.14 * pulse})`);
+        bg.addColorStop(0.6, `rgba(140, 118, 198, ${0.04 * pulse})`);
+      }
+      bg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 4. Painterly Window Frame & Mullions
+    const wx = W * 0.14;
+    const ww = W * 0.72;
+    const wy = 0;
+    const wh = H * 0.64;
+
+    // Dark side walls framing the cozy room
+    ctx.fillStyle = '#1E172C';
+    ctx.fillRect(0, 0, wx, H);
+    ctx.fillRect(wx + ww, 0, W - (wx + ww), H);
+
+    // Subtle interior wall warmth from fairy lights
+    const leftWallGlow = ctx.createRadialGradient(W * 0.08, H * 0.42, 10, W * 0.08, H * 0.42, W * 0.22);
+    leftWallGlow.addColorStop(0, 'rgba(243, 198, 184, 0.11)');
+    leftWallGlow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = leftWallGlow;
+    ctx.fillRect(0, 0, wx + 40, H);
+
+    // Soft draped curtains
+    const drawCurtain = (side) => {
+      ctx.save();
+      const grad = ctx.createLinearGradient(
+        side === 'left' ? 0 : W, 0,
+        side === 'left' ? wx + 36 : wx + ww - 36, 0
+      );
+      grad.addColorStop(0, '#221A34');
+      grad.addColorStop(0.68, '#302549');
+      grad.addColorStop(1, 'rgba(54, 41, 80, 0.85)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      if (side === 'left') {
+        ctx.moveTo(0, 0);
+        ctx.lineTo(wx + 24, 0);
+        ctx.bezierCurveTo(wx + 6, H * 0.32, wx - 16, H * 0.56, wx + 38, H * 0.82);
+        ctx.lineTo(0, H * 0.82);
+      } else {
+        ctx.moveTo(W, 0);
+        ctx.lineTo(wx + ww - 24, 0);
+        ctx.bezierCurveTo(wx + ww - 6, H * 0.32, wx + ww + 16, H * 0.56, wx + ww - 38, H * 0.82);
+        ctx.lineTo(W, H * 0.82);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+    drawCurtain('left');
+    drawCurtain('right');
+
+    // Window mullions
+    ctx.fillStyle = 'rgba(42, 33, 58, 0.86)';
+    // Center thick divider
+    ctx.fillRect(W * 0.5 - 11, wy, 22, wh);
+    // Horizontal crossbars
+    ctx.fillRect(wx, H * 0.28, ww, 9);
+    ctx.fillRect(wx, H * 0.52, ww, 9);
+    // Vertical secondary mullions
+    ctx.fillRect(wx + ww * 0.25, wy, 8, wh);
+    ctx.fillRect(wx + ww * 0.75, wy, 8, wh);
+
+    // Subtle rim highlight along window mullions
+    ctx.fillStyle = 'rgba(228, 216, 245, 0.1)';
+    ctx.fillRect(W * 0.5 - 11, wy, 2, wh);
+    ctx.fillRect(wx, H * 0.28, ww, 1.5);
+    ctx.fillRect(wx, H * 0.52, ww, 1.5);
+
+    // Wooden window sill
+    const sillY = H * 0.64;
+    const sillGrad = ctx.createLinearGradient(0, sillY, 0, sillY + 26);
+    sillGrad.addColorStop(0, '#463758');
+    sillGrad.addColorStop(0.5, '#2F243E');
+    sillGrad.addColorStop(1, '#1A1326');
+    ctx.fillStyle = sillGrad;
+    ctx.fillRect(wx - 22, sillY, ww + 44, 24);
+
+    // 5. Flickering Candle on the right sill
+    const cx = wx + ww * 0.90;
+    const cy = sillY;
+    const flick = Math.sin(time * 7.5) * 0.08 + Math.cos(time * 12.2) * 0.05;
+    const cGlow = ctx.createRadialGradient(cx, cy - 28, 4, cx, cy - 22, 118 * (1 + flick * 0.5));
+    cGlow.addColorStop(0, 'rgba(255, 226, 168, 0.52)');
+    cGlow.addColorStop(0.32, 'rgba(243, 184, 138, 0.2)');
+    cGlow.addColorStop(1, 'rgba(243, 184, 138, 0)');
+    ctx.fillStyle = cGlow;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 22, 120, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Candle jar body
+    ctx.fillStyle = 'rgba(248, 224, 198, 0.78)';
+    ctx.beginPath();
+    ctx.roundRect(cx - 12, cy - 26, 24, 27, 4);
+    ctx.fill();
+    ctx.fillStyle = '#FFDCA8';
+    ctx.beginPath();
+    ctx.ellipse(cx + flick * 3, cy - 32, 4.2, 8 + flick * 5, flick * 0.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFF9E8';
+    ctx.beginPath();
+    ctx.ellipse(cx + flick * 2, cy - 30, 2, 4.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 6. Soft cozy bed foreground
+    const bedY = H * 0.77;
+    const bedGrad = ctx.createLinearGradient(0, bedY, 0, H);
+    bedGrad.addColorStop(0, '#36294A');
+    bedGrad.addColorStop(0.38, '#281E39');
+    bedGrad.addColorStop(1, '#14101E');
+    ctx.fillStyle = bedGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, bedY + 26);
+    ctx.quadraticCurveTo(W * 0.25, bedY - 12, W * 0.5, bedY + 12);
+    ctx.quadraticCurveTo(W * 0.78, bedY + 34, W, bedY + 6);
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // 7. Hanging Wisteria blossoms swaying gently
+    drawWisteria(time, motionScale);
+
+    // 8. Warm String Fairy Lights with delicate draped wires
+    ctx.save();
+    ctx.strokeStyle = 'rgba(232, 206, 188, 0.22)';
+    ctx.lineWidth = 1.25;
+    const wireGroups = [[0, 7], [8, 16], [17, 23], [24, 30]];
+    for (const [a, b] of wireGroups) {
+      if (fairyLights[a] && fairyLights[b]) {
+        ctx.beginPath();
+        ctx.moveTo(fairyLights[a].x, fairyLights[a].y);
+        for (let k = a + 1; k <= b; k++) {
+          ctx.lineTo(fairyLights[k].x, fairyLights[k].y);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    for (const fl of fairyLights) {
+      const b = 0.62 + Math.sin(time * fl.speed + fl.phase) * 0.38;
+      const glow = ctx.createRadialGradient(fl.x, fl.y, 0.5, fl.x, fl.y, fl.r * 7.2);
+      glow.addColorStop(0, `rgba(255, 240, 206, ${0.85 * b})`);
+      glow.addColorStop(0.28, `rgba(255, 212, 162, ${0.38 * b})`);
+      glow.addColorStop(1, 'rgba(243, 198, 184, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(fl.x, fl.y, fl.r * 7.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = `rgba(255, 248, 224, ${0.95 * b})`;
+      ctx.beginPath();
+      ctx.arc(fl.x, fl.y, fl.r * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  let rafId = null;
+  function loop(t) {
+    pollGamepad(t);
+    drawScene(t);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', () => {
+    initScene();
+    if (state.layout === 'carousel') applyCarouselTransforms();
+  });
+
+
+  /* =========================================================
+     9. WISTERIA NATIVE ANDROID BRIDGE (RP6 LAUNCHER)
+  ========================================================= */
+  const hasNative = !!(window.WisteriaNative && typeof window.WisteriaNative.getInstalledApps === 'function');
+  const AUTO_MATCH_HINTS = {
+    switch: ['peanuts', 'citron', 'eden', 'sudachi', 'yuzu', 'ryujinx', 'switch'],
+    t6: ['requiem', 't6', 'bo2', 'plutonium', 'call of duty', 'black ops'],
+    petit: ['petit', 'planet', 'hoyo']
+  };
+
+  let installedApps = [];
+  let tileMappings = {}; // { tileId: { packageName, appName, extraUri } }
+  let pickerTargetTileId = null;
+
+  function loadNativeState() {
+    if (!hasNative) return;
+    try {
+      const raw = window.WisteriaNative.loadPrefs();
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved.layout === 'row' || saved.layout === 'carousel') state.layout = saved.layout;
+        if (typeof saved.volume === 'number') state.volume = Math.max(0, Math.min(1, saved.volume));
+        if (typeof saved.reduceMotion === 'boolean') state.reduceMotion = saved.reduceMotion;
+        if (typeof saved.muted === 'boolean') state.muted = saved.muted;
+        if (typeof saved.rainOn === 'boolean') state.rainOn = saved.rainOn;
+        if (saved.tileMappings && typeof saved.tileMappings === 'object') tileMappings = saved.tileMappings;
+        if (Array.isArray(saved.customTiles)) {
+          state.customTiles = saved.customTiles.slice(0, 12);
+          rebuildTiles();
+        }
+      }
+    } catch (_) {}
+  }
+
+  function persistAllState() {
+    const payload = JSON.stringify({
+      layout: state.layout,
+      volume: state.volume,
+      reduceMotion: state.reduceMotion,
+      muted: state.muted,
+      rainOn: state.rainOn,
+      customTiles: state.customTiles,
+      tileMappings
+    });
+    if (hasNative && typeof window.WisteriaNative.savePrefs === 'function') {
+      try { window.WisteriaNative.savePrefs(payload); } catch (_) {}
+    }
+    try { localStorage.setItem('wisteria_prefs_v1', payload); } catch (_) {}
+  }
+
+  function refreshInstalledApps(autoMatch = true) {
+    if (!hasNative) {
+      installedApps = [
+        { name: 'Peanuts Native (Preview)', packageName: 'org.peanuts.emulator' },
+        { name: 'T6 Requiem (Preview)', packageName: 'com.t6.requiem' },
+        { name: 'Petit Planet (Preview)', packageName: 'com.hoyoverse.petitplanet' },
+        { name: 'RetroArch (Preview)', packageName: 'com.retroarch' }
+      ];
+      return;
+    }
+    try {
+      const parsed = JSON.parse(window.WisteriaNative.getInstalledApps() || '[]');
+      if (Array.isArray(parsed)) installedApps = parsed;
+    } catch (_) {
+      installedApps = [];
+    }
+
+    if (autoMatch && installedApps.length > 0) {
+      let changed = false;
+      Object.entries(AUTO_MATCH_HINTS).forEach(([tileId, keywords]) => {
+        if (tileMappings[tileId] && tileMappings[tileId].packageName) return;
+        const found = installedApps.find(app => {
+          const hay = (app.name + ' ' + app.packageName).toLowerCase();
+          return keywords.some(kw => hay.includes(kw));
+        });
+        if (found) {
+          tileMappings[tileId] = { packageName: found.packageName, appName: found.name, extraUri: '' };
+          changed = true;
+        }
+      });
+      if (changed) persistAllState();
+    }
+  }
+
+  function updateDeviceStatus() {
+    if (!hasNative || typeof window.WisteriaNative.getDeviceStatus !== 'function') return;
+    try {
+      const st = JSON.parse(window.WisteriaNative.getDeviceStatus());
+      if (st && typeof st.battery === 'number') {
+        const pctEl = document.getElementById('battery-pct');
+        const boltEl = document.getElementById('charge-bolt');
+        if (pctEl) pctEl.textContent = st.battery + '%';
+        if (boltEl) boltEl.style.display = st.charging ? 'inline' : 'none';
+      }
+      if (st && st.clock) {
+        const clk = document.getElementById('clock-text');
+        if (clk) clk.textContent = st.clock;
+      }
+    } catch (_) {}
+  }
+
+  function renderMappingList() {
+    const listEl = document.getElementById('mapping-list');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+    const launchable = state.tiles.filter(t => t.action === 'launch');
+    launchable.forEach(tile => {
+      const map = tileMappings[tile.id] || {};
+      const row = document.createElement('div');
+      row.className = 'map-row';
+      const badgeText = map.appName
+        ? `Mapped: ${escapeHtml(map.appName)}`
+        : (hasNative ? 'Not assigned yet' : 'Preview mode (no device)');
+      row.innerHTML = `
+        <div class="map-info">
+          <div class="setting-name">${escapeHtml(tile.title)}</div>
+          <span class="map-badge ${map.packageName ? '' : 'unmapped'}">${badgeText}</span>
+          <input type="text" class="uri-input" data-uri-for="${tile.id}"
+            placeholder="Optional ROM / deep-link URI (fallback opens app directly)"
+            value="${escapeHtml(map.extraUri || '')}" />
+        </div>
+        <button type="button" class="cozy-btn" data-assign="${tile.id}">Assign App</button>
+      `;
+      listEl.appendChild(row);
+    });
+  }
+
+  const pickerModal = document.getElementById('app-picker-modal');
+  const pickerSearch = document.getElementById('picker-search');
+  const pickerListEl = document.getElementById('picker-app-list');
+
+  function openAppPicker(tileId) {
+    pickerTargetTileId = tileId;
+    const tile = state.tiles.find(t => t.id === tileId);
+    document.getElementById('picker-title').textContent = `Assign App — ${tile ? tile.title : 'Tile'}`;
+    pickerSearch.value = '';
+    renderPickerApps('');
+    pickerModal.classList.add('open');
+    AudioEngine.play('confirm');
+    setTimeout(() => pickerSearch.focus(), 60);
+  }
+
+  function closeAppPicker() {
+    pickerModal.classList.remove('open');
+    pickerTargetTileId = null;
+    AudioEngine.play('back');
+  }
+
+  function renderPickerApps(query) {
+    const q = (query || '').trim().toLowerCase();
+    pickerListEl.innerHTML = '';
+    const filtered = installedApps.filter(a =>
+      !q || a.name.toLowerCase().includes(q) || a.packageName.toLowerCase().includes(q)
+    );
+    if (filtered.length === 0) {
+      pickerListEl.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:18px;">No matching apps found.</div>';
+      return;
+    }
+    filtered.forEach(app => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'app-item';
+      btn.innerHTML = `
+        <div>
+          <div style="font-weight:600;font-size:13.5px;">${escapeHtml(app.name)}</div>
+          <div class="app-item-pkg">${escapeHtml(app.packageName)}</div>
+        </div>
+        <span style="color:var(--lilac);font-weight:700;font-size:12px;">Select</span>
+      `;
+      btn.addEventListener('click', () => {
+        if (!pickerTargetTileId) return;
+        const prev = tileMappings[pickerTargetTileId] || {};
+        tileMappings[pickerTargetTileId] = {
+          packageName: app.packageName,
+          appName: app.name,
+          extraUri: prev.extraUri || ''
+        };
+        persistAllState();
+        renderMappingList();
+        closeAppPicker();
+        showToast(`Mapped to ${app.name}`);
+      });
+      pickerListEl.appendChild(btn);
+    });
+  }
+
+  document.getElementById('mapping-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-assign]');
+    if (btn) openAppPicker(btn.dataset.assign);
+  });
+
+  document.getElementById('mapping-list').addEventListener('input', (e) => {
+    const inp = e.target.closest('[data-uri-for]');
+    if (!inp) return;
+    const tid = inp.dataset.uriFor;
+    const prev = tileMappings[tid] || { packageName: '', appName: '' };
+    tileMappings[tid] = { ...prev, extraUri: inp.value.trim() };
+    persistAllState();
+  });
+
+  document.getElementById('rescan-apps-btn').addEventListener('click', () => {
+    refreshInstalledApps(true);
+    renderMappingList();
+    AudioEngine.play('toggle');
+    showToast(`Found ${installedApps.length} installed apps`);
+  });
+
+  document.getElementById('android-settings-btn').addEventListener('click', () => {
+    AudioEngine.play('confirm');
+    if (hasNative && typeof window.WisteriaNative.openSystemSettings === 'function') {
+      window.WisteriaNative.openSystemSettings();
+    } else {
+      showToast('Android Settings opens on the RP6 device');
+    }
+  });
+
+  document.getElementById('close-picker-btn').addEventListener('click', closeAppPicker);
+  pickerModal.addEventListener('click', (e) => {
+    if (e.target === pickerModal) closeAppPicker();
+  });
+  pickerSearch.addEventListener('input', () => renderPickerApps(pickerSearch.value));
+
+  // Override savePrefs to sync with SharedPreferences
+  const _origSavePrefs = savePrefs;
+  savePrefs = function() {
+    _origSavePrefs();
+    persistAllState();
+  };
+
+  // Native hardware key handler called from Kotlin MainActivity.dispatchKeyEvent
+  window.wisteriaNativeKey = function(action) {
+    AudioEngine.ensure();
+    if (action === 'left') {
+      if (!state.settingsOpen && !state.launching && !pickerModal.classList.contains('open')) {
+        selectTile(state.selectedIndex - 1, true);
+      }
+    } else if (action === 'right') {
+      if (!state.settingsOpen && !state.launching && !pickerModal.classList.contains('open')) {
+        selectTile(state.selectedIndex + 1, true);
+      }
+    } else if (action === 'confirm') {
+      if (!state.settingsOpen && !state.launching && !pickerModal.classList.contains('open')) {
+        activateSelected();
+      }
+    } else if (action === 'back') {
+      if (pickerModal.classList.contains('open')) closeAppPicker();
+      else if (state.launching) closeLaunch();
+      else if (state.settingsOpen) closeSettings();
+    } else if (action === 'layout') {
+      if (!state.launching && !pickerModal.classList.contains('open')) {
+        setLayout(state.layout === 'row' ? 'carousel' : 'row');
+      }
+    } else if (action === 'settings') {
+      if (!state.launching && !pickerModal.classList.contains('open')) {
+        if (state.settingsOpen) closeSettings(); else openSettings();
+      }
+    }
+  };
+
+  window.wisteriaUpdateStatus = updateDeviceStatus;
+
+  // Hook launch overlay to actually fire native Android app launch
+  const _origActivate = activateSelected;
+  activateSelected = function() {
+    const tile = state.tiles[state.selectedIndex];
+    if (!tile) return;
+    if (tile.action === 'settings') {
+      renderMappingList();
+      _origActivate();
+      return;
+    }
+    _origActivate();
+    const map = tileMappings[tile.id];
+    if (hasNative && map && map.packageName) {
+      setTimeout(() => {
+        if (!state.launching) return;
+        try {
+          const res = JSON.parse(window.WisteriaNative.launchApp(map.packageName, map.extraUri || '') || '{}');
+          if (!res.ok) {
+            showToast(res.message || 'Could not launch app');
+          }
+        } catch (_) {
+          showToast('Launch failed');
+        }
+        setTimeout(() => {
+          state.launching = false;
+          launchOverlay.classList.remove('active');
+        }, 700);
+      }, 650);
+    } else if (hasNative) {
+      setTimeout(() => {
+        showToast(`Tap Settings → Assign App for ${tile.title}`);
+        state.launching = false;
+        launchOverlay.classList.remove('active');
+      }, 900);
+    }
+  };
+
+  // Initialize native bridge state on load
+  loadNativeState();
+  refreshInstalledApps(true);
+  renderTiles();
+  renderCustomChips();
+  renderMappingList();
+  applyMotionUI();
+  updateDeviceStatus();
+  setInterval(updateDeviceStatus, 15000);
+  if (state.rainOn) {
+    rainToggle.classList.add('on');
+    rainToggle.setAttribute('aria-checked', 'true');
+  }
+  volSlider.value = String(Math.round(state.volume * 100));
+  volPct.textContent = `${Math.round(state.volume * 100)}%`;
+
+  // Boot!
+  document.getElementById('mute-icon-on').style.display = state.muted ? 'none' : '';
+  document.getElementById('mute-icon-off').style.display = state.muted ? '' : 'none';
+  applyMotionUI();
+  setLayout(state.layout, true);
+  renderCustomChips();
+  initScene();
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
