@@ -1162,6 +1162,142 @@
     font-size: 11px;
     margin-right: 1px;
   }
+
+  /* === Wisteria v1.2 Polish === */
+  /* Top-left brand hidden by default (toggle in Settings) */
+  .brand {
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  body.show-brand .brand {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  /* Bottom subtitle hidden by default (toggle in Settings) */
+  .active-meta {
+    display: none;
+  }
+  body.show-subtitle .active-meta {
+    display: block;
+  }
+
+  /* Collapsible Top Menu Bar */
+  .top-controls-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    pointer-events: auto;
+  }
+  .pull-tab {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(34, 26, 52, 0.44);
+    border: 1px solid rgba(228, 216, 245, 0.2);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--pearl);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(10, 8, 18, 0.28);
+    transition: opacity 0.28s ease, transform 0.34s cubic-bezier(0.34, 1.48, 0.64, 1), background 0.2s ease;
+  }
+  .pull-tab:hover {
+    background: rgba(48, 36, 72, 0.68);
+  }
+  .pull-tab svg {
+    width: 12px;
+    height: 12px;
+    opacity: 0.85;
+  }
+  .topbar.expanded .pull-tab {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.88);
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+  .topbar .status-pill {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.94);
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.38s cubic-bezier(0.34, 1.46, 0.64, 1);
+  }
+  .topbar.expanded .status-pill {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .topbar:not(.expanded) .status-pill {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+
+  /* Sleek Pop-out Volume Slider Popover */
+  .volume-popover {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 34px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 18px;
+    background: rgba(34, 26, 54, 0.88);
+    border: 1px solid rgba(228, 216, 245, 0.26);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 14px 36px rgba(8, 6, 16, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    opacity: 0;
+    transform: translateY(-10px) scale(0.92);
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.34, 1.5, 0.64, 1);
+    z-index: 25;
+  }
+  .volume-popover.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .volume-popover input[type="range"] {
+    width: 132px;
+  }
+  .song-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-top: 4px;
+    margin-left: 4px;
+    background: rgba(243, 198, 184, 0.15);
+    color: var(--peach);
+    border: 1px solid rgba(243, 198, 184, 0.28);
+    max-width: 190px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cozy-btn.compact {
+    padding: 6px 10px;
+    font-size: 11.5px;
+    border-radius: 10px;
+  }
 </style>
 </head>
 <body>
@@ -1189,44 +1325,70 @@
       <span class="brand-title">Wisteria</span>
     </div>
 
-    <div class="status-pill" role="status" aria-live="polite">
-      <span class="gamepad-dot" id="gamepad-dot" title="Gamepad status"></span>
-      <span class="status-item" id="clock-text">10:42 PM</span>
-      <span class="status-divider hide-sm"></span>
-      <span class="status-item" title="Simulated RP6 Battery">
-        <svg width="20" height="12" viewBox="0 0 24 14" fill="none" aria-hidden="true">
-          <rect x="1" y="1.5" width="19" height="11" rx="2.5" stroke="#E4D8F5" stroke-width="1.6"/>
-          <rect x="3.2" y="3.6" width="12.2" height="6.8" rx="1.2" fill="#E4D8F5"/>
-          <path d="M21.5 4.8V9.2" stroke="#E4D8F5" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-        <span id="battery-pct">80%</span><span id="charge-bolt" class="charge-bolt" style="display:none;">⚡</span>
-      </span>
-      <span class="status-divider"></span>
-      <button class="icon-btn" id="mute-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
-        <svg id="mute-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-        </svg>
-        <svg id="mute-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
-          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
-          <line x1="23" y1="9" x2="17" y2="15"/>
-          <line x1="17" y1="9" x2="23" y2="15"/>
+    <div class="top-controls-wrap">
+      <button type="button" class="pull-tab" id="topbar-pull-tab" aria-label="Expand top menu">
+        <span id="pull-tab-clock">10:42 PM</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
         </svg>
       </button>
-      <button class="icon-btn" id="quick-layout-btn" title="Switch Layout (L)" aria-label="Switch Layout">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="7" width="6" height="10" rx="2"/>
-          <rect x="15" y="7" width="6" height="10" rx="2"/>
-          <rect x="9.5" y="5" width="5" height="14" rx="2" fill="rgba(228,216,245,0.22)"/>
-        </svg>
-      </button>
-      <button class="icon-btn" id="top-settings-btn" title="Settings" aria-label="Open Settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-      </button>
+
+      <div class="status-pill" id="status-pill" role="status" aria-live="polite">
+        <span class="gamepad-dot" id="gamepad-dot" title="Gamepad status"></span>
+        <span class="status-item" id="clock-text">10:42 PM</span>
+        <span class="status-divider hide-sm"></span>
+        <span class="status-item" title="RP6 Battery">
+          <svg width="20" height="12" viewBox="0 0 24 14" fill="none" aria-hidden="true">
+            <rect x="1" y="1.5" width="19" height="11" rx="2.5" stroke="#E4D8F5" stroke-width="1.6"/>
+            <rect x="3.2" y="3.6" width="12.2" height="6.8" rx="1.2" fill="#E4D8F5"/>
+            <path d="M21.5 4.8V9.2" stroke="#E4D8F5" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span id="battery-pct">80%</span><span id="charge-bolt" class="charge-bolt" style="display:none;">⚡</span>
+        </span>
+        <span class="status-divider"></span>
+        <button class="icon-btn" id="volume-pop-btn" title="Volume" aria-label="Volume Slider">
+          <svg id="mute-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="mute-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="quick-layout-btn" title="Switch Layout (L)" aria-label="Switch Layout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="7" width="6" height="10" rx="2"/>
+            <rect x="15" y="7" width="6" height="10" rx="2"/>
+            <rect x="9.5" y="5" width="5" height="14" rx="2" fill="rgba(228,216,245,0.22)"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="top-settings-btn" title="Settings" aria-label="Open Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="collapse-topbar-btn" title="Hide top menu" aria-label="Hide top menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Smooth Pop-out Volume Slider -->
+      <div class="volume-popover" id="volume-popover" role="dialog" aria-label="Volume Controls">
+        <button class="icon-btn" id="mute-btn" title="Mute / Unmute" aria-label="Mute or Unmute">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path id="pop-wave" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+        </button>
+        <input type="range" id="pop-volume-slider" min="0" max="100" value="72" aria-label="Master Volume" />
+        <span class="vol-pct" id="pop-volume-pct">72%</span>
+      </div>
     </div>
   </header>
 
@@ -1300,6 +1462,27 @@
           </div>
           <button class="switch" id="hints-toggle" role="switch" aria-checked="false" aria-label="Show Control Hints"></button>
         </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Show Brand Mark</div>
+            <div class="setting-desc">Display lavender sprig &amp; Wisteria title top-left</div>
+          </div>
+          <button class="switch" id="brand-toggle" role="switch" aria-checked="false" aria-label="Show Brand Mark"></button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Show Subtitle</div>
+            <div class="setting-desc">Show game subtitle line beneath the focused tile</div>
+          </div>
+          <button class="switch" id="subtitle-toggle" role="switch" aria-checked="false" aria-label="Show Subtitle"></button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Auto-Hide Top Bar</div>
+            <div class="setting-desc">Tucks status pill into a subtle pull tab after 6s</div>
+          </div>
+          <button class="switch on" id="autohide-toggle" role="switch" aria-checked="true" aria-label="Auto-Hide Top Bar"></button>
+        </div>
       </div>
 
       <!-- Audio & Ambience -->
@@ -1337,6 +1520,16 @@
           <div class="slider-wrap">
             <input type="range" id="bgm-volume-slider" min="0" max="100" value="35" aria-label="Music Volume" />
             <span class="vol-pct" id="bgm-volume-pct">35%</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Global Background Song</div>
+            <div class="setting-desc" id="global-song-label">Built-in Wisteria rainy loop</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="cozy-btn compact" id="pick-global-song-btn">Pick Song</button>
+            <button type="button" class="cozy-btn compact" id="clear-global-song-btn" style="display:none;">Clear</button>
           </div>
         </div>
       </div>
@@ -3630,6 +3823,527 @@
   }
   volSlider.value = String(Math.round(state.volume * 100));
   volPct.textContent = `${Math.round(state.volume * 100)}%`;
+
+
+  /* =========================================================
+     10. WISTERIA v1.2 — TOP BAR AUTO-HIDE, VOLUME POPOVER & CUSTOM AUDIO CROSSFADE
+  ========================================================= */
+  state.showBrand = false;
+  state.showSubtitle = false;
+  state.autoHideTopBar = true;
+
+  let customAudioMap = {}; // { targetId: { url, name, fileName } }
+  let activeHoverAudioId = null;
+  let hoverAudioEl = null;
+  let crossfadeRaf = null;
+  let topBarExpanded = false;
+  let topBarTimer = null;
+
+  const topbarEl = document.querySelector('.topbar');
+  const pullTabEl = document.getElementById('topbar-pull-tab');
+  const pullTabClock = document.getElementById('pull-tab-clock');
+  const volumePopover = document.getElementById('volume-popover');
+  const popVolSlider = document.getElementById('pop-volume-slider');
+  const popVolPct = document.getElementById('pop-volume-pct');
+
+  // Keep pull-tab clock synced with live clock
+  function syncPullClock() {
+    if (pullTabClock) pullTabClock.textContent = clockEl.textContent;
+  }
+  syncPullClock();
+  setInterval(syncPullClock, 5000);
+
+  function setTopBarExpanded(open) {
+    if (!state.autoHideTopBar) open = true;
+    topBarExpanded = open;
+    topbarEl.classList.toggle('expanded', open);
+    if (!open) {
+      volumePopover.classList.remove('open');
+      clearTimeout(topBarTimer);
+    } else {
+      resetTopBarAutoHide();
+    }
+  }
+
+  function resetTopBarAutoHide() {
+    clearTimeout(topBarTimer);
+    if (!state.autoHideTopBar || !topBarExpanded) return;
+    if (state.settingsOpen || volumePopover.classList.contains('open') || openFolderId) return;
+    topBarTimer = setTimeout(() => {
+      if (!state.settingsOpen && !volumePopover.classList.contains('open') && !openFolderId) {
+        setTopBarExpanded(false);
+      }
+    }, 6000);
+  }
+
+  pullTabEl.addEventListener('click', () => {
+    AudioEngine.ensure();
+    AudioEngine.play('toggle');
+    setTopBarExpanded(true);
+  });
+  document.getElementById('collapse-topbar-btn').addEventListener('click', () => {
+    AudioEngine.play('back');
+    setTopBarExpanded(false);
+  });
+
+  // Swipe down from top edge to reveal top bar
+  let topSwipeStartY = null;
+  window.addEventListener('pointerdown', (e) => {
+    if (e.clientY < 76 && !state.settingsOpen && !openFolderId && !state.launching) {
+      topSwipeStartY = e.clientY;
+    } else {
+      topSwipeStartY = null;
+    }
+    // Close volume popover or top bar when tapping empty sky
+    if (volumePopover.classList.contains('open') &&
+        !e.target.closest('#volume-popover') &&
+        !e.target.closest('#volume-pop-btn')) {
+      volumePopover.classList.remove('open');
+      resetTopBarAutoHide();
+    } else if (topBarExpanded && state.autoHideTopBar &&
+               !e.target.closest('.top-controls-wrap') &&
+               !e.target.closest('.tile-slot') &&
+               !state.settingsOpen && !openFolderId && !state.launching) {
+      setTopBarExpanded(false);
+    }
+  }, { passive: true });
+  window.addEventListener('pointermove', (e) => {
+    if (topSwipeStartY !== null && e.clientY - topSwipeStartY > 28) {
+      topSwipeStartY = null;
+      setTopBarExpanded(true);
+      AudioEngine.play('toggle');
+    }
+  }, { passive: true });
+  window.addEventListener('pointerup', () => { topSwipeStartY = null; }, { passive: true });
+
+  // Pop-out Volume Slider Popover
+  document.getElementById('volume-pop-btn').addEventListener('click', () => {
+    AudioEngine.ensure();
+    const isOpen = volumePopover.classList.toggle('open');
+    AudioEngine.play('toggle');
+    if (isOpen) clearTimeout(topBarTimer);
+    else resetTopBarAutoHide();
+  });
+
+  function syncAllVolumeUI() {
+    const pct = Math.round(state.volume * 100);
+    volSlider.value = String(pct);
+    volPct.textContent = `${pct}%`;
+    popVolSlider.value = String(pct);
+    popVolPct.textContent = `${pct}%`;
+    const popWave = document.getElementById('pop-wave');
+    if (popWave) popWave.style.opacity = state.muted ? '0.18' : '1';
+  }
+  popVolSlider.addEventListener('input', () => {
+    state.volume = Number(popVolSlider.value) / 100;
+    if (state.muted && state.volume > 0) {
+      state.muted = false;
+      document.getElementById('mute-icon-on').style.display = '';
+      document.getElementById('mute-icon-off').style.display = 'none';
+    }
+    syncAllVolumeUI();
+    AudioEngine.updateVolume();
+    BGM.updateVolume();
+    updateHoverAudioVolume();
+    persistAllState();
+  });
+  volSlider.addEventListener('input', () => {
+    syncAllVolumeUI();
+    updateHoverAudioVolume();
+  });
+
+  // Load persisted custom audio map from Android native bridge
+  function loadCustomAudioMap() {
+    if (hasNative && typeof window.WisteriaNative.getCustomAudioMap === 'function') {
+      try {
+        customAudioMap = JSON.parse(window.WisteriaNative.getCustomAudioMap() || '{}') || {};
+      } catch (_) {
+        customAudioMap = {};
+      }
+    }
+    updateGlobalSongLabel();
+  }
+
+  function updateGlobalSongLabel() {
+    const lbl = document.getElementById('global-song-label');
+    const clr = document.getElementById('clear-global-song-btn');
+    const entry = customAudioMap['global_bgm'];
+    if (lbl) lbl.textContent = entry && entry.name ? entry.name : 'Built-in Wisteria rainy loop';
+    if (clr) clr.style.display = entry && entry.url ? 'inline-flex' : 'none';
+  }
+
+  function getGlobalBgmUrl() {
+    return (customAudioMap['global_bgm'] && customAudioMap['global_bgm'].url)
+      ? customAudioMap['global_bgm'].url
+      : 'sounds/wisteria_bgm.wav';
+  }
+
+  function getBgmTargetVolume() {
+    return (state.muted || !state.bgmOn) ? 0 : Math.min(1, state.bgmVolume * state.volume);
+  }
+
+  function updateHoverAudioVolume() {
+    if (hoverAudioEl && activeHoverAudioId) {
+      hoverAudioEl.volume = getBgmTargetVolume();
+    }
+  }
+
+  // Smooth ~450ms crossfade between Global BGM and per-tile/folder custom hover song
+  function crossfadeToAudioForTile(tileId) {
+    const entry = tileId ? customAudioMap[tileId] : null;
+    const targetId = entry && entry.url ? tileId : null;
+    if (targetId === activeHoverAudioId) return;
+    if (!state.bgmOn) return;
+    BGM.startIfAllowed();
+
+    if (crossfadeRaf) cancelAnimationFrame(crossfadeRaf);
+    const startT = performance.now();
+    const dur = 450;
+    const maxVol = getBgmTargetVolume();
+
+    const oldHover = hoverAudioEl;
+    const oldHoverStart = oldHover ? oldHover.volume : 0;
+    const globalEl = BGM.el;
+    const globalStart = globalEl ? globalEl.volume : 0;
+
+    let newHover = null;
+    if (targetId) {
+      try {
+        newHover = new Audio(entry.url);
+        newHover.loop = true;
+        newHover.volume = 0;
+        newHover.play().catch(() => {});
+      } catch (_) {
+        newHover = null;
+      }
+    }
+    hoverAudioEl = newHover;
+    activeHoverAudioId = targetId;
+
+    const step = (now) => {
+      const p = Math.min(1, (now - startT) / dur);
+      const targetMax = getBgmTargetVolume();
+      if (oldHover) {
+        oldHover.volume = Math.max(0, oldHoverStart * (1 - p));
+      }
+      if (newHover) {
+        newHover.volume = Math.min(1, targetMax * p);
+        if (globalEl) globalEl.volume = Math.max(0, globalStart * (1 - p));
+      } else {
+        if (globalEl) globalEl.volume = Math.min(1, globalStart + (targetMax - globalStart) * p);
+      }
+      if (p < 1) {
+        crossfadeRaf = requestAnimationFrame(step);
+      } else {
+        if (oldHover) {
+          oldHover.pause();
+          oldHover.src = '';
+        }
+        crossfadeRaf = null;
+      }
+    };
+    crossfadeRaf = requestAnimationFrame(step);
+  }
+
+  // Override BGM startIfAllowed to honor custom global song
+  const _origBgmStart = BGM.startIfAllowed.bind(BGM);
+  BGM.startIfAllowed = function() {
+    if (this.started || !state.bgmOn) return;
+    this.started = true;
+    const url = getGlobalBgmUrl();
+    const targetVol = getBgmTargetVolume();
+    try {
+      const audio = new Audio(url);
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = targetVol;
+      this.el = audio;
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          this.el = null;
+          this.startSynthLoop();
+        });
+      }
+    } catch (_) {
+      this.startSynthLoop();
+    }
+    const cur = state.tiles[state.selectedIndex];
+    if (cur && customAudioMap[cur.id]) {
+      setTimeout(() => crossfadeToAudioForTile(cur.id), 120);
+    }
+  };
+
+  // Callback invoked from Kotlin MainActivity when user picks an audio file
+  window.WisteriaAudioPicked = function(targetId, url, displayName) {
+    customAudioMap[targetId] = { url, name: displayName };
+    if (targetId === 'global_bgm') {
+      updateGlobalSongLabel();
+      if (BGM.el) {
+        BGM.el.pause();
+        BGM.el.src = url;
+        BGM.el.load();
+        BGM.el.volume = activeHoverAudioId ? 0 : getBgmTargetVolume();
+        if (state.bgmOn) BGM.el.play().catch(() => {});
+      } else {
+        BGM.started = false;
+        BGM.startIfAllowed();
+      }
+    } else {
+      renderMappingList();
+      renderFoldersManager();
+      const cur = state.tiles[state.selectedIndex];
+      if (cur && cur.id === targetId) {
+        activeHoverAudioId = null;
+        crossfadeToAudioForTile(targetId);
+      }
+    }
+    AudioEngine.play('confirm');
+    showToast(`Set song: ${displayName}`);
+  };
+
+  document.getElementById('pick-global-song-btn').addEventListener('click', () => {
+    if (hasNative && typeof window.WisteriaNative.pickAudioFile === 'function') {
+      window.WisteriaNative.pickAudioFile('global_bgm');
+    } else {
+      showToast('Custom audio picker runs on Android / RP6');
+    }
+  });
+  document.getElementById('clear-global-song-btn').addEventListener('click', () => {
+    delete customAudioMap['global_bgm'];
+    if (hasNative && typeof window.WisteriaNative.clearCustomAudio === 'function') {
+      window.WisteriaNative.clearCustomAudio('global_bgm');
+    }
+    updateGlobalSongLabel();
+    if (BGM.el) {
+      BGM.el.pause();
+      BGM.el.src = 'sounds/wisteria_bgm.wav';
+      BGM.el.load();
+      BGM.el.volume = activeHoverAudioId ? 0 : getBgmTargetVolume();
+      if (state.bgmOn) BGM.el.play().catch(() => {});
+    }
+    AudioEngine.play('back');
+    showToast('Restored built-in Wisteria song');
+  });
+
+  // Enhance renderFoldersManager & renderMappingList with compact per-item Song picker
+  const _origRenderFoldersMgr = renderFoldersManager;
+  renderFoldersManager = function() {
+    _origRenderFoldersMgr();
+    const el = document.getElementById('folders-list');
+    if (!el) return;
+    el.querySelectorAll('.map-row').forEach((row, i) => {
+      const f = folders[i];
+      if (!f) return;
+      const entry = customAudioMap[f.id];
+      const info = row.querySelector('.map-info');
+      if (info && entry && entry.name) {
+        const sb = document.createElement('span');
+        sb.className = 'song-badge';
+        sb.textContent = `♪ ${entry.name}`;
+        info.appendChild(sb);
+      }
+      const btnGroup = row.querySelector('div[style*="display:flex"]');
+      if (btnGroup) {
+        const sBtn = document.createElement('button');
+        sBtn.type = 'button';
+        sBtn.className = 'cozy-btn compact';
+        sBtn.textContent = entry ? '♪ Change' : '♪ Song';
+        sBtn.addEventListener('click', () => {
+          if (hasNative && window.WisteriaNative.pickAudioFile) window.WisteriaNative.pickAudioFile(f.id);
+          else showToast('Audio picker runs on Android / RP6');
+        });
+        btnGroup.insertBefore(sBtn, btnGroup.firstChild);
+        if (entry) {
+          const cBtn = document.createElement('button');
+          cBtn.type = 'button';
+          cBtn.className = 'cozy-btn compact';
+          cBtn.textContent = '♪×';
+          cBtn.title = 'Clear hover song';
+          cBtn.addEventListener('click', () => {
+            delete customAudioMap[f.id];
+            if (hasNative && window.WisteriaNative.clearCustomAudio) window.WisteriaNative.clearCustomAudio(f.id);
+            if (activeHoverAudioId === f.id) crossfadeToAudioForTile(null);
+            renderFoldersManager();
+            AudioEngine.play('back');
+          });
+          btnGroup.insertBefore(cBtn, sBtn.nextSibling);
+        }
+      }
+    });
+  };
+
+  const _origRenderMappingList = renderMappingList;
+  renderMappingList = function() {
+    _origRenderMappingList();
+    const listEl = document.getElementById('mapping-list');
+    if (!listEl) return;
+    const launchable = state.tiles.filter(t => t.action === 'launch');
+    listEl.querySelectorAll('.map-row').forEach((row, i) => {
+      const tile = launchable[i];
+      if (!tile) return;
+      const entry = customAudioMap[tile.id];
+      const info = row.querySelector('.map-info');
+      if (info && entry && entry.name) {
+        const sb = document.createElement('span');
+        sb.className = 'song-badge';
+        sb.textContent = `♪ ${entry.name}`;
+        info.appendChild(sb);
+      }
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex;gap:5px;flex-wrap:wrap;';
+      const sBtn = document.createElement('button');
+      sBtn.type = 'button';
+      sBtn.className = 'cozy-btn compact';
+      sBtn.textContent = entry ? '♪ Change' : '♪ Song';
+      sBtn.addEventListener('click', () => {
+        if (hasNative && window.WisteriaNative.pickAudioFile) window.WisteriaNative.pickAudioFile(tile.id);
+        else showToast('Audio picker runs on Android / RP6');
+      });
+      wrap.appendChild(sBtn);
+      if (entry) {
+        const cBtn = document.createElement('button');
+        cBtn.type = 'button';
+        cBtn.className = 'cozy-btn compact';
+        cBtn.textContent = '♪×';
+        cBtn.title = 'Clear hover song';
+        cBtn.addEventListener('click', () => {
+          delete customAudioMap[tile.id];
+          if (hasNative && window.WisteriaNative.clearCustomAudio) window.WisteriaNative.clearCustomAudio(tile.id);
+          if (activeHoverAudioId === tile.id) crossfadeToAudioForTile(null);
+          renderMappingList();
+          AudioEngine.play('back');
+        });
+        wrap.appendChild(cBtn);
+      }
+      row.appendChild(wrap);
+    });
+  };
+
+  // Hook selectTile to crossfade hover audio cleanly
+  const _origSelectTile = selectTile;
+  selectTile = function(idx, playSound = true) {
+    _origSelectTile(idx, playSound);
+    const tile = state.tiles[state.selectedIndex];
+    if (tile) crossfadeToAudioForTile(tile.id);
+  };
+
+  // Display preference toggles (Brand Mark, Subtitle, Auto-Hide Top Bar)
+  const brandToggle = document.getElementById('brand-toggle');
+  const subtitleToggle = document.getElementById('subtitle-toggle');
+  const autohideToggle = document.getElementById('autohide-toggle');
+
+  function applyV12DisplayUI() {
+    document.body.classList.toggle('show-brand', state.showBrand);
+    document.body.classList.toggle('show-subtitle', state.showSubtitle);
+    brandToggle.classList.toggle('on', state.showBrand);
+    brandToggle.setAttribute('aria-checked', String(state.showBrand));
+    subtitleToggle.classList.toggle('on', state.showSubtitle);
+    subtitleToggle.setAttribute('aria-checked', String(state.showSubtitle));
+    autohideToggle.classList.toggle('on', state.autoHideTopBar);
+    autohideToggle.setAttribute('aria-checked', String(state.autoHideTopBar));
+    if (!state.autoHideTopBar) setTopBarExpanded(true);
+  }
+  brandToggle.addEventListener('click', () => {
+    state.showBrand = !state.showBrand;
+    applyV12DisplayUI();
+    persistAllState();
+    AudioEngine.play('toggle');
+  });
+  subtitleToggle.addEventListener('click', () => {
+    state.showSubtitle = !state.showSubtitle;
+    applyV12DisplayUI();
+    persistAllState();
+    AudioEngine.play('toggle');
+  });
+  autohideToggle.addEventListener('click', () => {
+    state.autoHideTopBar = !state.autoHideTopBar;
+    applyV12DisplayUI();
+    if (state.autoHideTopBar) resetTopBarAutoHide();
+    persistAllState();
+    AudioEngine.play('toggle');
+  });
+
+  // Extend persistAllState & loadNativeState with v1.2 fields
+  const _origPersistAll = persistAllState;
+  persistAllState = function() {
+    const payload = JSON.stringify({
+      layout: state.layout,
+      volume: state.volume,
+      bgmVolume: state.bgmVolume,
+      bgmOn: state.bgmOn,
+      showHints: state.showHints,
+      showBrand: state.showBrand,
+      showSubtitle: state.showSubtitle,
+      autoHideTopBar: state.autoHideTopBar,
+      reduceMotion: state.reduceMotion,
+      muted: state.muted,
+      rainOn: state.rainOn,
+      customTiles: state.customTiles,
+      tileMappings,
+      folders
+    });
+    if (hasNative && typeof window.WisteriaNative.savePrefs === 'function') {
+      try { window.WisteriaNative.savePrefs(payload); } catch (_) {}
+    }
+    try { localStorage.setItem('wisteria_prefs_v1', payload); } catch (_) {}
+  };
+
+  // Load v1.2 flags from stored JSON
+  try {
+    let raw = '';
+    if (hasNative && typeof window.WisteriaNative.loadPrefs === 'function') raw = window.WisteriaNative.loadPrefs() || '';
+    if (!raw) raw = localStorage.getItem('wisteria_prefs_v1') || '';
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (typeof s.showBrand === 'boolean') state.showBrand = s.showBrand;
+      if (typeof s.showSubtitle === 'boolean') state.showSubtitle = s.showSubtitle;
+      if (typeof s.autoHideTopBar === 'boolean') state.autoHideTopBar = s.autoHideTopBar;
+    }
+  } catch (_) {}
+
+  // Wire Start/Select/Y hardware button to toggle collapsible top bar
+  const _origNativeKey = window.wisteriaNativeKey;
+  window.wisteriaNativeKey = function(action) {
+    if (action === 'topbar') {
+      if (!state.launching && !openFolderId && !pickerModal.classList.contains('open')) {
+        setTopBarExpanded(!topBarExpanded);
+        AudioEngine.play('toggle');
+      }
+      return;
+    }
+    if (action === 'back' && volumePopover.classList.contains('open')) {
+      volumePopover.classList.remove('open');
+      AudioEngine.play('back');
+      return;
+    }
+    _origNativeKey(action);
+  };
+
+  // Close top bar cleanly when launching a game
+  const _origActivateV12 = activateSelected;
+  activateSelected = function() {
+    setTopBarExpanded(false);
+    _origActivateV12();
+  };
+
+  // Also keep mute button inside popover synced with hover audio volume
+  const _origMuteFn = toggleMute;
+  toggleMute = function() {
+    _origMuteFn();
+    syncAllVolumeUI();
+    updateHoverAudioVolume();
+  };
+  document.getElementById('mute-btn').removeEventListener('click', _origMuteFn);
+  document.getElementById('mute-btn').addEventListener('click', toggleMute);
+
+  // Initialize v1.2
+  loadCustomAudioMap();
+  applyV12DisplayUI();
+  syncAllVolumeUI();
+  renderFoldersManager();
+  renderMappingList();
+  if (state.autoHideTopBar) setTopBarExpanded(false);
 
   // Boot!
   document.getElementById('mute-icon-on').style.display = state.muted ? 'none' : '';

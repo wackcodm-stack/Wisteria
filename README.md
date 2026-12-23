@@ -1,16 +1,10 @@
-# Wisteria Launcher v1.1 (Retroid Pocket 6)
+# Wisteria Launcher v1.2 (Retroid Pocket 6)
 
 A cozy, lavender-dusk standalone Android Home launcher built specifically for the **Retroid Pocket 6** (16:9, 1080p, 120Hz OLED).
 
-## What's New in v1.1
-- **Ultra-clean home screen:** Bottom control hints bar is now hidden by default (toggle back on anytime inside **Settings → Show Control Hints**).
-- **Smooth touch swipe + snap-lock:** Drag horizontally across tiles in either **Horizontal Row** or **Compact Carousel** mode with velocity/distance snapping and gentle kalimba feedback.
-- **Cozy background music loop (`wisteria_bgm.wav`):** Warm rainy-evening Fmaj7 / Dm7 / Bbmaj7 / C9 Rhodes & music-box loop with dedicated **Background Music** toggle and **Music Volume** slider in Settings.
-- **Custom Folders + `Android` games folder:** Auto-detects installed Android games (`isGame` via `CATEGORY_GAME` / `FLAG_IS_GAME` + game hints) into a matching lavender-periwinkle **Android** folder tile. Create your own custom folders and add/remove apps inside Settings.
-- **Balanced spacing:** Extra vertical breathing room above the floating tile label pill on both 20:9 phones and 16:9 RP6 OLED displays.
-- **Verified GitHub Actions workflow:** Uses direct `sdkmanager` + Gradle `8.9`, uploading `Wisteria-debug`.
-
-## Quick Update in Your GitHub Repo
-1. Extract `WisteriaLauncher-Android-v1.1.zip`.
-2. Replace the updated files in your GitHub repo (especially `app/src/main/assets/`, `app/src/main/kotlin/com/sam/wisteria/MainActivity.kt`, `app/build.gradle.kts`, and `.github/workflows/build-apk.yml`).
-3. Commit/push to `main` — GitHub Actions will build **`Wisteria-debug`** automatically (~2 min).
+## What's New in v1.2
+- **Even cleaner home screen:** Top-left **Wisteria** brand mark and bottom subtitle line are now hidden by default (toggleable inside **Settings → Show Brand Mark** and **Show Subtitle**).
+- **Collapsible auto-hiding top menu bar:** Tucks cleanly into a sleek frosted pull tab with clock. Open by tapping the pull tab, swiping down from the top edge, or pressing **Start / Select / Y**; auto-tucks after ~6s of inactivity (or pin open with **Auto-Hide Top Bar** in Settings).
+- **Smooth pop-out Volume Slider:** Tapping the speaker icon in the top pill glides open a frosted-lavender volume popover with a live master slider (`0–100%`) and quick mute button.
+- **Custom Global & Per-Tile/Folder Hover Songs:** Pick any MP3/WAV/FLAC/OGG via Android's native file picker; Wisteria copies it safely into internal storage (`filesDir/custom_audio/`), serves it locally at `https://wisteria.local/audio/`, and **crossfades (~450ms)** seamlessly between your global song and each tile or folder's custom hover track!
+- **All v1.1 features preserved:** Smooth touch swipe + snap-lock, custom folders + auto-detected **Android** games folder, built-in cozy BGM loop (`wisteria_bgm.wav`), hardware D-pad/A-B/L-R/Start controls, live battery/clock, and verified GitHub Actions workflow (`Wisteria-debug`).

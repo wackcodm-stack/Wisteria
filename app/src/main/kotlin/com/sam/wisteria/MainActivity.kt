@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.Display
 import android.view.KeyEvent
@@ -17,15 +18,21 @@ import android.view.View
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -34,6 +41,21 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private val prefsName = "wisteria_launcher_prefs"
+    private val audioPrefsKey = "custom_audio_map_json"
+    private val localAudioHost = "wisteria.local"
+    private var pendingAudioTargetId: String? = null
+
+    private val audioDir: File
+        get() = File(filesDir, "custom_audio").apply { if (!exists()) mkdirs() }
+
+    private val pickAudioLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val targetId = pendingAudioTargetId ?: return@registerForActivityResult
+            pendingAudioTargetId = null
+            if (result.resultCode != RESULT_OK) return@registerForActivityResult
+            val uri = result.data?.data ?: return@registerForActivityResult
+            handlePickedAudio(targetId, uri)
+        }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,12 +85,166 @@ class MainActivity : AppCompatActivity() {
             }
 
             webChromeClient = WebChromeClient()
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(
+                    view: WebView?,
+                    request: WebResourceRequest?
+                ): WebResourceResponse? {
+                    val uri = request?.url ?: return super.shouldInterceptRequest(view, request)
+                    if (uri.scheme == "https" && uri.host == localAudioHost &&
+                        uri.path?.startsWith("/audio/") == true
+                    ) {
+                        val fileName = uri.lastPathSegment ?: return null
+                        if (fileName.contains("..") || fileName.contains("/")) return null
+                        val file = File(audioDir, fileName)
+                        if (!file.exists() || !file.isFile) return null
+                        return try {
+                            val mime = guessAudioMime(file.name)
+                            val headers = mapOf(
+                                "Access-Control-Allow-Origin" to "*",
+                                "Accept-Ranges" to "bytes",
+                                "Cache-Control" to "public, max-age=31536000"
+                            )
+                            val rangeHeader = request.requestHeaders?.get("Range")
+                                ?: request.requestHeaders?.get("range")
+                            if (rangeHeader != null && rangeHeader.startsWith("bytes=")) {
+                                val totalLen = file.length()
+                                val parts = rangeHeader.removePrefix("bytes=").split("-")
+                                val start = parts.getOrNull(0)?.toLongOrNull() ?: 0L
+                                val end = parts.getOrNull(1)?.toLongOrNull()
+                                    ?.coerceAtMost(totalLen - 1) ?: (totalLen - 1)
+                                if (start in 0..end && start < totalLen) {
+                                    val stream = FileInputStream(file)
+                                    stream.skip(start)
+                                    val rangeHeaders = headers + mapOf(
+                                        "Content-Range" to "bytes $start-$end/$totalLen",
+                                        "Content-Length" to (end - start + 1).toString()
+                                    )
+                                    return WebResourceResponse(
+                                        mime,
+                                        null,
+                                        206,
+                                        "Partial Content",
+                                        rangeHeaders,
+                                        stream
+                                    )
+                                }
+                            }
+                            WebResourceResponse(
+                                mime,
+                                null,
+                                200,
+                                "OK",
+                                headers + mapOf("Content-Length" to file.length().toString()),
+                                FileInputStream(file)
+                            )
+                        } catch (_: Throwable) {
+                            null
+                        }
+                    }
+                    return super.shouldInterceptRequest(view, request)
+                }
+            }
             addJavascriptInterface(WisteriaBridge(), "WisteriaNative")
             loadUrl("file:///android_asset/wisteria_launcher.html")
         }
 
         setContentView(webView)
+    }
+
+    private fun guessAudioMime(name: String): String {
+        val ext = name.substringAfterLast('.', "").lowercase(Locale.getDefault())
+        return when (ext) {
+            "mp3" -> "audio/mpeg"
+            "wav" -> "audio/wav"
+            "flac" -> "audio/flac"
+            "ogg", "opus" -> "audio/ogg"
+            "m4a", "mp4" -> "audio/mp4"
+            "aac" -> "audio/aac"
+            "webm" -> "audio/webm"
+            else -> "audio/*"
+        }
+    }
+
+    private fun getDisplayName(uri: Uri): String {
+        try {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                        if (idx >= 0) {
+                            val name = cursor.getString(idx)
+                            if (!name.isNullOrBlank()) return name
+                        }
+                    }
+                }
+        } catch (_: Throwable) {}
+        return uri.lastPathSegment?.substringAfterLast('/') ?: "Custom Track"
+    }
+
+    private fun handlePickedAudio(targetId: String, uri: Uri) {
+        Thread {
+            try {
+                val displayName = getDisplayName(uri)
+                val rawExt = displayName.substringAfterLast('.', "").lowercase(Locale.getDefault())
+                val safeExt = if (rawExt.matches(Regex("[a-z0-9]{2,5}"))) rawExt else "mp3"
+                val safeId = targetId.replace(Regex("[^a-zA-Z0-9_-]"), "_")
+
+                // Clean up any previous file for this targetId
+                val mapObj = loadAudioMapObj()
+                if (mapObj.has(targetId)) {
+                    val oldFile = mapObj.optJSONObject(targetId)?.optString("fileName", "").orEmpty()
+                    if (oldFile.isNotEmpty()) {
+                        runCatching { File(audioDir, oldFile).delete() }
+                    }
+                }
+
+                val outName = "${safeId}_${System.currentTimeMillis()}.$safeExt"
+                val outFile = File(audioDir, outName)
+                contentResolver.openInputStream(uri)?.use { input ->
+                    FileOutputStream(outFile).use { output ->
+                        input.copyTo(output, bufferSize = 16 * 1024)
+                    }
+                } ?: return@Thread
+
+                val url = "https://$localAudioHost/audio/$outName"
+                mapObj.put(targetId, JSONObject().apply {
+                    put("url", url)
+                    put("name", displayName)
+                    put("fileName", outName)
+                })
+                saveAudioMapObj(mapObj)
+
+                val jsTarget = JSONObject.quote(targetId)
+                val jsUrl = JSONObject.quote(url)
+                val jsName = JSONObject.quote(displayName)
+                runOnUiThread {
+                    if (::webView.isInitialized) {
+                        webView.evaluateJavascript(
+                            "if(window.WisteriaAudioPicked) window.WisteriaAudioPicked($jsTarget, $jsUrl, $jsName);",
+                            null
+                        )
+                    }
+                }
+            } catch (_: Throwable) {}
+        }.start()
+    }
+
+    private fun loadAudioMapObj(): JSONObject {
+        val raw = getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+            .getString(audioPrefsKey, "{}") ?: "{}"
+        return try {
+            JSONObject(raw)
+        } catch (_: Throwable) {
+            JSONObject()
+        }
+    }
+
+    private fun saveAudioMapObj(obj: JSONObject) {
+        getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+            .edit()
+            .putString(audioPrefsKey, obj.toString())
+            .apply()
     }
 
     override fun onResume() {
@@ -127,7 +303,8 @@ class MainActivity : AppCompatActivity() {
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_DPAD_CENTER -> "confirm"
                 KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK -> "back"
                 KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1 -> "layout"
-                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_MENU -> "settings"
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_SELECT,
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_MENU -> "topbar"
                 else -> null
             }
             if (mappedAction != null && ::webView.isInitialized) {
@@ -211,6 +388,42 @@ class MainActivity : AppCompatActivity() {
             } catch (_: Throwable) {
                 "[]"
             }
+        }
+
+        @JavascriptInterface
+        fun pickAudioFile(targetId: String) {
+            runOnUiThread {
+                try {
+                    pendingAudioTargetId = targetId
+                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "audio/*"
+                    }
+                    pickAudioLauncher.launch(intent)
+                } catch (_: Throwable) {
+                    pendingAudioTargetId = null
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun clearCustomAudio(targetId: String) {
+            try {
+                val mapObj = loadAudioMapObj()
+                if (mapObj.has(targetId)) {
+                    val oldFile = mapObj.optJSONObject(targetId)?.optString("fileName", "").orEmpty()
+                    if (oldFile.isNotEmpty()) {
+                        runCatching { File(audioDir, oldFile).delete() }
+                    }
+                    mapObj.remove(targetId)
+                    saveAudioMapObj(mapObj)
+                }
+            } catch (_: Throwable) {}
+        }
+
+        @JavascriptInterface
+        fun getCustomAudioMap(): String {
+            return loadAudioMapObj().toString()
         }
 
         @JavascriptInterface
