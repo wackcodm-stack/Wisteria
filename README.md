@@ -1,16 +1,13 @@
-# shire:3 Launcher v1.5 (Retroid Pocket 6)
+# shire:3 v1.6 — Android Handheld Launcher
 
-## What's New in v1.5
-- **Renamed to `shire:3`** (keeps `com.sam.wisteria` package ID so it upgrades smoothly over v1.4 and keeps all saved settings/audio).
-- **Animated Startup Intro (`~2.2s`, skippable):** Warm fjord parchment reveal with sketched cat-ear `:3` emblem and `shire:3` calligraphy.
-- **Deeper Nordic Minor-Key BGM (`wisteria_bgm.wav`):** Dm9 / Bbmaj7 / Gm9 / A7sus4 cello drone, plucked harp/lute arpeggios, soft wind hush, and hopeful resolution.
-- **Nintendo Switch is now a Folder:** Keeps its custom Nordic Switch art, auto-seeds Peanuts Native if installed, and includes easy `+ Apps` management.
-- **Native Android App Icons inside Folders ONLY:** Serves cached real launcher icons via `https://wisteria.local/appicon/<pkg>` inside folders while keeping all 5 custom Nordic parchment icons untouched on the home row!
-- **Easy Custom Logo / Icon Picker:** Pick custom images for any home tile, folder, or in-folder app (`filesDir/custom_icons/`).
-- **Centered Glassy Start/Play Menu:** Vertical glass-blur carousel menu with sketched `:3` cat doodle (`Apps`, `New Folder`, `Sort`, `Search`, `Manage Themes`, `Edit Grid`, `Settings`).
-- **Remapped Controller Bindings:** **Start/Play** → Quick Menu, **R1/Select** → Top Pill, **Y** → Tile Info & Edit, **X** → Switch-style Close Running App prompt, **L1** → Layout toggle, **L3/R3** disabled.
+Upgrades cleanly over v1.5 (`com.sam.wisteria`, `versionCode = 7`, `versionName = "1.6"`).
 
-## Mobile-Friendly Codespace Update (`u.sh`)
-```sh
-unzip -o *.zip -d /tmp/w15 && sh /tmp/w15/WisteriaLauncher/u.sh
-```
+## What's New in v1.6
+- Brand-new clean acoustic Nordic Vinland BGM & organic UI SFX (no muddy drone).
+- Critical screen-off audio fix (`ACTION_SCREEN_OFF`, `onPause`, `onStop` immediately pause WebView & JS audio).
+- Borderless floating vertical carousel for **Start/Play** and **Y (Options)** menus over a softly blurred live backdrop.
+- Fixed **Close software? (`X`)** with `SharedPreferences` persistence + full D-pad/stick Left/Right/Up/Down navigation.
+- Apple iOS-inspired Settings UI styled in warm Vinland parchment frosted glass.
+- Full-screen dedicated **Folder** pages (`Nintendo Switch`, `Android`, custom folders) with pinned shortcut support & custom URI helper.
+- Disabled **Select / Stop** from opening the top quick bar (now **R1 only**).
+- Smooth ~280ms spring-zoom app launch animation.

@@ -1,14 +1,14 @@
 #!/bin/sh
 set -e
 
-echo "Applying shire:3 v1.5 update..."
+echo "Applying shire:3 v1.6 update..."
 
 if [ -d "/tmp/w15/WisteriaLauncher" ]; then
   SRC="/tmp/w15/WisteriaLauncher"
 elif [ -d "./WisteriaLauncher" ]; then
   SRC="./WisteriaLauncher"
 else
-  echo "ERROR: Extract Shire3Launcher-Android-v1.5.zip first."
+  echo "ERROR: Extract Shire3Launcher-Android-v1.6.zip first."
   exit 1
 fi
 
@@ -27,6 +27,6 @@ fi
 chmod +x u.sh 2>/dev/null || true
 rm -f ./*.zip 2>/dev/null || true
 git add -A
-git commit -m "v1.5" || echo "No new changes to commit."
+git commit -m "v1.6" || echo "No new changes to commit."
 git push
-echo "Done! Check GitHub Actions for shire:3 v1.5 (Wisteria-debug APK)."
+echo "Done! Check GitHub Actions for shire:3 v1.6 (Wisteria-debug APK)."

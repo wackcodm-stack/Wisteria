@@ -1185,7 +1185,7 @@
     opacity: 0.92;
   }
 
-  /* === shire:3 v1.5 === */
+  /* === shire:3 v1.6 === */
   #startup-splash {
     position: fixed;
     inset: 0;
@@ -1325,6 +1325,623 @@
     text-align: center;
     box-shadow: 0 28px 72px rgba(8, 10, 14, 0.72);
   }
+
+/* ===== v1.6 BORDERLESS CAROUSELS, FULL-SCREEN FOLDERS, IOS SETTINGS, LAUNCH SPRING ===== */
+
+/* Smooth Cocoon-inspired ~280ms launch zoom + fade */
+.tile.launching-spring {
+  transform: scale(1.18) translateY(-10px) !important;
+  filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.36)) brightness(1.06) !important;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease !important;
+  z-index: 90 !important;
+}
+#launch-overlay {
+  transition: opacity 0.26s ease, backdrop-filter 0.26s ease !important;
+  background: rgba(242, 236, 224, 0.16) !important;
+  backdrop-filter: blur(18px) saturate(118%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(118%) !important;
+}
+#launch-overlay.active {
+  background: rgba(28, 36, 44, 0.56) !important;
+}
+
+/* Light soft blur overlay for borderless floating carousels (keeps fjord/wheat visible!) */
+#start-menu-modal,
+#tile-info-modal {
+  background: rgba(24, 34, 44, 0.24) !important;
+  backdrop-filter: blur(7px) saturate(112%) !important;
+  -webkit-backdrop-filter: blur(7px) saturate(112%) !important;
+  padding: 0 !important;
+}
+#start-menu-modal .start-menu-card,
+#tile-info-modal .overlay-sheet {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+  overflow: visible !important;
+  pointer-events: none !important;
+}
+#start-menu-modal .menu-doodle,
+#start-menu-modal .menu-header,
+#tile-info-modal .pane-header {
+  display: none !important;
+}
+
+/* Looping Vertical Carousel Wheel */
+.vwheel-stage {
+  position: relative;
+  width: min(560px, 86vw);
+  height: min(440px, 86vh);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+.vwheel-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center center;
+  border: none;
+  background: transparent;
+  color: #FAF5EB;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px 24px;
+  border-radius: 999px;
+  white-space: nowrap;
+  will-change: transform, opacity, filter;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, filter 0.22s ease, background 0.22s ease;
+  text-shadow: 0 2px 14px rgba(14, 22, 30, 0.55);
+}
+.vwheel-item.is-active {
+  background: rgba(248, 243, 232, 0.16);
+  box-shadow: 0 8px 28px rgba(14, 22, 30, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.vwheel-label {
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+.vwheel-sub {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(246, 239, 226, 0.80);
+  margin-top: 2px;
+}
+.vwheel-cat {
+  position: absolute;
+  top: calc(50% - 70px);
+  right: calc(50% - 178px);
+  width: 48px;
+  height: 32px;
+  opacity: 0.92;
+  filter: drop-shadow(0 2px 8px rgba(14, 22, 30, 0.45));
+  pointer-events: none;
+  animation: catBob 3.2s ease-in-out infinite;
+}
+@keyframes catBob {
+  0%, 100% { transform: translateY(0px) rotate(-3deg); }
+  50% { transform: translateY(-4px) rotate(2deg); }
+}
+.vwheel-context {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(248, 243, 232, 0.88);
+  text-shadow: 0 2px 10px rgba(14, 22, 30, 0.55);
+  pointer-events: none;
+}
+.vwheel-hint {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(248, 243, 232, 0.72);
+  text-shadow: 0 1px 8px rgba(14, 22, 30, 0.55);
+  pointer-events: none;
+}
+
+/* Compact Floating Rename Pill */
+#rename-pill-modal {
+  background: rgba(24, 34, 44, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.rename-pill-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: rgba(248, 243, 232, 0.94);
+  border: 1px solid rgba(30, 42, 50, 0.14);
+  box-shadow: 0 18px 46px rgba(14, 22, 30, 0.28);
+  width: min(440px, 88vw);
+}
+.rename-pill-card input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1E2A32;
+  padding: 4px 8px;
+}
+
+/* Sleek Parchment-Glass Close Software Prompt (X) */
+#close-app-modal {
+  background: rgba(24, 34, 44, 0.28) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+#close-app-modal .close-app-card {
+  background: rgba(248, 243, 232, 0.92) !important;
+  color: #1E2A32 !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 24px 60px rgba(16, 24, 32, 0.28) !important;
+  padding: 26px 28px !important;
+  min-width: min(390px, 88vw) !important;
+  text-align: center !important;
+}
+#close-app-modal .close-app-card h2 {
+  color: #1E2A32 !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+}
+#close-app-modal #close-app-name {
+  color: #4A5A64 !important;
+  font-size: 14px !important;
+  margin-bottom: 20px !important;
+}
+.close-btn-v16 {
+  appearance: none;
+  border: 1px solid rgba(30, 42, 50, 0.14);
+  background: rgba(30, 42, 50, 0.06);
+  color: #1E2A32;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+.close-btn-v16.danger {
+  background: rgba(188, 76, 62, 0.14);
+  color: #9A3024;
+  border-color: rgba(188, 76, 62, 0.28);
+}
+.close-btn-v16.focused,
+.close-btn-v16:hover {
+  transform: scale(1.06);
+  background: #1E2A32 !important;
+  color: #FAF5EB !important;
+  border-color: #1E2A32 !important;
+  box-shadow: 0 8px 20px rgba(30, 42, 50, 0.24);
+}
+.close-btn-v16.danger.focused {
+  background: #B44336 !important;
+  border-color: #B44336 !important;
+  color: #FFF !important;
+}
+
+/* Full-Screen Dedicated Folder Page (like Cocoon!) */
+#folder-overlay {
+  background: rgba(24, 34, 44, 0.30) !important;
+  backdrop-filter: blur(14px) saturate(118%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(118%) !important;
+  padding: 0 !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  transition: opacity 0.26s ease !important;
+}
+#folder-overlay .overlay-sheet {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  padding: 28px 42px 32px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  transform: translateY(14px);
+  opacity: 0;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+#folder-overlay.open .overlay-sheet {
+  transform: translateY(0);
+  opacity: 1;
+}
+#folder-overlay .pane-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 6px !important;
+}
+#folder-overlay .pane-title {
+  font-size: 28px !important;
+  font-weight: 750 !important;
+  color: #FAF5EB !important;
+  text-shadow: 0 2px 14px rgba(14, 22, 30, 0.45);
+  margin: 0 !important;
+}
+#folder-overlay #folder-overlay-sub {
+  color: rgba(248, 243, 232, 0.80) !important;
+  font-size: 13px !important;
+  margin-bottom: 20px !important;
+  text-shadow: 0 1px 8px rgba(14, 22, 30, 0.4);
+}
+#folder-overlay .cozy-btn.compact {
+  background: rgba(248, 243, 232, 0.88) !important;
+  color: #1E2A32 !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  border-radius: 999px !important;
+  font-weight: 650 !important;
+  padding: 8px 16px !important;
+  box-shadow: 0 6px 18px rgba(14, 22, 30, 0.16);
+}
+#folder-overlay .folder-grid {
+  flex: 1 !important;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)) !important;
+  gap: 20px 18px !important;
+  align-content: start !important;
+  overflow-y: auto !important;
+  padding: 10px 4px 28px !important;
+}
+.folder-app-v16 {
+  appearance: none;
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  position: relative;
+  padding: 8px 4px;
+  border-radius: 20px;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
+}
+.folder-app-v16.focused,
+.folder-app-v16:hover {
+  transform: translateY(-4px) scale(1.06);
+  background: rgba(248, 243, 232, 0.14);
+}
+.folder-app-v16 .fapp-icon {
+  width: 78px;
+  height: 78px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: rgba(248, 243, 232, 0.90);
+  box-shadow: 0 10px 24px rgba(14, 22, 30, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 700;
+  color: #1E2A32;
+}
+.folder-app-v16.focused .fapp-icon {
+  box-shadow: 0 0 0 3px #FAF5EB, 0 14px 32px rgba(14, 22, 30, 0.36);
+}
+.folder-app-v16 .fapp-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.folder-app-v16 .fapp-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #FAF5EB;
+  text-shadow: 0 1px 8px rgba(14, 22, 30, 0.65);
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fapp-sc-badge {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  background: #C89B4B;
+  color: #FAF5EB;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.fapp-edit-dot {
+  position: absolute;
+  top: 4px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(248, 243, 232, 0.92);
+  color: #1E2A32;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+}
+
+/* Apple iOS-Inspired Settings UI in Warm Vinland Parchment Frosted Glass */
+#settings-modal {
+  background: rgba(24, 34, 44, 0.28) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  padding: 18px !important;
+}
+#settings-modal .settings-shell {
+  background: rgba(242, 236, 224, 0.90) !important;
+  backdrop-filter: blur(24px) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(130%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 28px 70px rgba(14, 22, 30, 0.30) !important;
+  color: #1E2A32 !important;
+  width: min(920px, 94vw) !important;
+  height: min(600px, 90vh) !important;
+  overflow: hidden !important;
+}
+#settings-modal .settings-sidebar {
+  background: rgba(235, 228, 214, 0.72) !important;
+  border-right: 1px solid rgba(30, 42, 50, 0.10) !important;
+  padding: 18px 12px !important;
+  width: 224px !important;
+}
+#settings-modal .settings-brand {
+  color: #1E2A32 !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  padding: 4px 10px 14px !important;
+}
+#settings-modal .nav-tab {
+  color: #1E2A32 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 12px !important;
+  padding: 9px 10px !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+}
+#settings-modal .nav-tab.active {
+  background: #C89B4B !important;
+  color: #FAF5EB !important;
+  box-shadow: 0 4px 12px rgba(200, 155, 75, 0.30) !important;
+}
+#settings-modal .nav-tab:not(.active):hover {
+  background: rgba(30, 42, 50, 0.06) !important;
+}
+#settings-modal .settings-main {
+  background: transparent !important;
+  padding: 20px 24px 28px !important;
+  color: #1E2A32 !important;
+}
+#settings-modal .pane-title {
+  color: #1E2A32 !important;
+  font-size: 22px !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.015em !important;
+}
+#settings-modal .section-label,
+#settings-modal .pane-sub {
+  color: #6B655B !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.07em !important;
+  margin: 14px 4px 6px !important;
+}
+#settings-modal .card-group {
+  background: rgba(255, 252, 246, 0.88) !important;
+  border: 1px solid rgba(30, 42, 50, 0.08) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 2px 10px rgba(30, 42, 50, 0.04) !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin-bottom: 12px !important;
+}
+#settings-modal .setting-row {
+  border-bottom: 1px solid rgba(30, 42, 50, 0.09) !important;
+  padding: 11px 15px !important;
+  background: transparent !important;
+  min-height: 46px !important;
+}
+#settings-modal .setting-row:last-child {
+  border-bottom: none !important;
+}
+#settings-modal .setting-title {
+  color: #1E2A32 !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+#settings-modal .setting-desc {
+  color: #6B655B !important;
+  font-size: 12px !important;
+}
+#settings-modal .cozy-btn {
+  background: rgba(30, 42, 50, 0.07) !important;
+  color: #1E2A32 !important;
+  border: 1px solid rgba(30, 42, 50, 0.12) !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+#settings-modal .cozy-btn.primary {
+  background: #6E8B6B !important;
+  color: #FAF5EB !important;
+  border-color: #6E8B6B !important;
+}
+#settings-modal .text-input {
+  background: rgba(242, 236, 224, 0.8) !important;
+  color: #1E2A32 !important;
+  border: 1px solid rgba(30, 42, 50, 0.14) !important;
+  border-radius: 10px !important;
+}
+#settings-modal .ios-switch,
+#settings-modal .toggle {
+  width: 46px !important;
+  height: 27px !important;
+  border-radius: 999px !important;
+  background: rgba(30, 42, 50, 0.18) !important;
+  border: none !important;
+  transition: background 0.2s ease !important;
+}
+#settings-modal .toggle.on {
+  background: #6E8B6B !important;
+}
+#settings-modal .toggle::after {
+  width: 23px !important;
+  height: 23px !important;
+  top: 2px !important;
+  left: 2px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22) !important;
+}
+#settings-modal .toggle.on::after {
+  transform: translateX(19px) !important;
+}
+#settings-modal .seg-control {
+  background: rgba(30, 42, 50, 0.08) !important;
+  border-radius: 10px !important;
+  padding: 2px !important;
+  border: none !important;
+}
+#settings-modal .seg-btn {
+  color: #3D4B54 !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+}
+#settings-modal .seg-btn.active {
+  background: #FFFFFF !important;
+  color: #1E2A32 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+}
+#settings-modal .binding-key {
+  background: rgba(200, 155, 75, 0.18) !important;
+  color: #5E4518 !important;
+  border: 1px solid rgba(200, 155, 75, 0.35) !important;
+}
+#settings-modal .ios-done-btn {
+  width: 100%;
+  margin-top: auto;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: none;
+  background: #1E2A32;
+  color: #FAF5EB;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+#settings-modal .ios-icon-sq {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #FFF;
+  flex-shrink: 0;
+}
+#settings-modal .key-pill {
+  background: rgba(200, 155, 75, 0.20) !important;
+  color: #5A4112 !important;
+  border: 1px solid rgba(200, 155, 75, 0.38) !important;
+  font-weight: 700 !important;
+}
+.ios-chev {
+  color: #9A9285;
+  font-size: 16px;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+/* App Picker Parchment Glass */
+#app-picker-modal .overlay-sheet {
+  background: rgba(248, 243, 232, 0.94) !important;
+  color: #1E2A32 !important;
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 24px 60px rgba(14, 22, 30, 0.30) !important;
+}
+#app-picker-modal .pane-title { color: #1E2A32 !important; }
+#app-picker-modal .text-input {
+  background: rgba(30, 42, 50, 0.06) !important;
+  color: #1E2A32 !important;
+  border: 1px solid rgba(30, 42, 50, 0.14) !important;
+}
+#app-picker-modal .app-item {
+  background: rgba(255, 252, 246, 0.9) !important;
+  color: #1E2A32 !important;
+  border: 1px solid rgba(30, 42, 50, 0.08) !important;
+}
+#app-picker-modal .app-item:hover {
+  background: rgba(200, 155, 75, 0.16) !important;
+}
+.picker-uri-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(30, 42, 50, 0.06);
+  border: 1px solid rgba(30, 42, 50, 0.10);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.picker-uri-row {
+  display: flex;
+  gap: 6px;
+}
+.picker-sc-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: #FAF5EB;
+  background: #C89B4B;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-left: 6px;
+}
+
 </style>
 </head>
 <body data-theme="vinland">
@@ -1653,8 +2270,8 @@
               <button type="button" class="cozy-btn primary compact" id="android-settings-btn">Open</button>
             </div>
             <div class="setting-row">
-              <div><div class="setting-name">Version</div><div class="setting-desc">shire:3 v1.5 — Vinland Illustrated Edition</div></div>
-              <span class="badge">v1.5</span>
+              <div><div class="setting-name">Version</div><div class="setting-desc">shire:3 v1.6 — Vinland Illustrated Edition</div></div>
+              <span class="badge">v1.6</span>
             </div>
           </div>
           <div class="card-group">
@@ -1664,7 +2281,7 @@
               <strong>A / Enter:</strong> Launch tile or open folder<br/>
               <strong>B / Back:</strong> Close overlay or cancel launch<br/>
               <strong>Start / Play:</strong> Centered Quick Action Menu<br/>
-              <strong>R1 / Select:</strong> Open / Toggle Top Status Pill<br/>
+              <strong>R1:</strong> Open / Toggle Top Status Pill<br/>
               <strong>Y:</strong> Tile / Folder Info &amp; Edit (Icon, Song, Rename)<br/>
               <strong>X:</strong> Close Running App (Switch-style prompt)<br/>
               <strong>L1:</strong> Switch Carousel / Row layout<br/>
@@ -1746,14 +2363,22 @@
     <div class="close-app-card">
       <h2 style="margin:0 0 8px;font-size:21px;color:#F6EFE2;">Close software?</h2>
       <p id="close-app-name" style="margin:0 0 20px;color:var(--text-soft);font-size:14.5px;">No recent software running.</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <button type="button" class="cozy-btn" id="cancel-close-app-btn">Cancel (B)</button>
-        <button type="button" class="cozy-btn primary" id="confirm-close-app-btn">Close App</button>
-        <button type="button" class="cozy-btn" id="force-stop-info-btn">App Info</button>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;" id="close-app-btn-row">
+        <button type="button" class="close-btn-v16" id="cancel-close-app-btn">Cancel</button>
+        <button type="button" class="close-btn-v16 danger" id="confirm-close-app-btn">Close App</button>
+        <button type="button" class="close-btn-v16" id="force-stop-info-btn">App Info</button>
       </div>
     </div>
   </div>
 
+  <!-- Compact Floating Rename Pill -->
+  <div class="modal-backdrop" id="rename-pill-modal" role="dialog" aria-modal="true" aria-label="Rename Item">
+    <div class="rename-pill-card">
+      <input type="text" id="rename-pill-input" placeholder="Rename item…" />
+      <button type="button" class="close-btn-v16" id="rename-pill-cancel">Cancel</button>
+      <button type="button" class="close-btn-v16 focused" id="rename-pill-save">Save</button>
+    </div>
+  </div>
   <div id="quote-badge" aria-live="polite"></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
@@ -2424,7 +3049,545 @@
     state.theme = theme;
     document.body.setAttribute('data-theme', theme);
     document.querySelectorAll('[data-theme-pick]').forEach(c => c.classList.toggle('active', c.dataset.themePick === theme));
-    initScene();
+  
+  /* ===== v1.6: SCREEN-OFF AUDIO, BORDERLESS CAROUSELS, FULL-SCREEN FOLDERS, SHORTCUTS, CLOSE NAV, LAUNCH SPRING ===== */
+  let _audioPausedByOS = false;
+  window.shirePauseAudio = function() {
+    _audioPausedByOS = true;
+    try { if (AudioEngine.ctx && AudioEngine.ctx.state === 'running') AudioEngine.ctx.suspend().catch(() => {}); } catch (_) {}
+    try { if (BGM.el && !BGM.el.paused) BGM.el.pause(); } catch (_) {}
+    try { if (hoverAudioEl && !hoverAudioEl.paused) hoverAudioEl.pause(); } catch (_) {}
+    try { if (BGM.synthTimer) { clearInterval(BGM.synthTimer); BGM.synthTimer = null; } } catch (_) {}
+  };
+  window.shireResumeAudio = function() {
+    if (!_audioPausedByOS) return;
+    _audioPausedByOS = false;
+    if (!state.bgmOn || state.muted) return;
+    try { if (AudioEngine.ctx && AudioEngine.ctx.state === 'suspended') AudioEngine.ctx.resume().catch(() => {}); } catch (_) {}
+    try {
+      if (activeHoverAudioId && hoverAudioEl) hoverAudioEl.play().catch(() => {});
+      else if (BGM.el) BGM.el.play().catch(() => {});
+      else if (BGM.started) BGM.startSynth();
+    } catch (_) {}
+  };
+  window.shireResetLaunch = function() {
+    state.launching = false;
+    launchOverlay.classList.remove('active');
+    document.querySelectorAll('.tile.launching-spring').forEach(el => el.classList.remove('launching-spring'));
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) window.shirePauseAudio();
+    else window.shireResumeAudio();
+  });
+
+  // Update fallback Web Audio SFX to match crisp organic Vinland acoustic aesthetic
+  const _origAudioPlay = AudioEngine.play.bind(AudioEngine);
+  AudioEngine.play = function(name) {
+    if (state.muted || _audioPausedByOS) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const tone = (f, type, t0, dur, peak) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(peak, t0 + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0005, t0 + dur);
+      o.connect(g); g.connect(this.masterGain);
+      o.start(t0); o.stop(t0 + dur + 0.04);
+    };
+    if (name === 'navigate') {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(520, now);
+      o.frequency.exponentialRampToValueAtTime(340, now + 0.045);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.11, now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0006, now + 0.055);
+      o.connect(g); g.connect(this.masterGain); o.start(now); o.stop(now + 0.065);
+    } else if (name === 'confirm') {
+      tone(698.46, 'sine', now, 0.28, 0.14);
+      tone(880.00, 'sine', now + 0.04, 0.30, 0.11);
+    } else if (name === 'launch') {
+      [349.23, 440.00, 523.25, 698.46].forEach((f, i) => tone(f, 'sine', now + i * 0.048, 0.72, 0.10));
+    } else if (name === 'back') {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(290, now);
+      o.frequency.exponentialRampToValueAtTime(175, now + 0.095);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.14, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0006, now + 0.11);
+      o.connect(g); g.connect(this.masterGain); o.start(now); o.stop(now + 0.12);
+    } else if (name === 'toggle') {
+      tone(760, 'sine', now, 0.06, 0.10);
+    } else {
+      _origAudioPlay(name);
+    }
+  };
+
+  // Smooth ~280ms spring-zoom launch helper
+  function springLaunchTileEl(el, fn) {
+    if (el) el.classList.add('launching-spring');
+    launchOverlay.classList.add('active');
+    setTimeout(() => {
+      if (fn) fn();
+      setTimeout(() => window.shireResetLaunch(), 550);
+    }, 280);
+  }
+
+  // Override activateSelected for silky ~280ms launch spring
+  activateSelected = function() {
+    setTopBarExpanded(false);
+    const tile = state.tiles[state.selectedIndex];
+    if (!tile) return;
+    if (tile.action === 'settings') { openSettings(); return; }
+    if (tile.action === 'folder') { openFolder(tile.id); return; }
+
+    AudioEngine.play('launch');
+    state.lastPlayed[tile.id] = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    saveState();
+    state.launching = true;
+    const wrap = document.getElementById('launch-icon-wrap');
+    wrap.innerHTML = tile.svg;
+    wrap.style.background = tile.cardBg;
+    document.getElementById('launch-title').textContent = tile.title;
+    document.getElementById('launch-sub').textContent = '';
+
+    const activeEl = tileRowEl.querySelector(`.tile[data-index="${state.selectedIndex}"]`) || tileRowEl.children[state.selectedIndex];
+    const map = tileMappings[tile.id];
+    if (hasNative && map && map.packageName) {
+      springLaunchTileEl(activeEl, () => {
+        if (!state.launching) return;
+        try {
+          const res = JSON.parse(window.WisteriaNative.launchApp(map.packageName, map.extraUri || '') || '{}');
+          if (!res.ok) showToast(res.message || 'Could not launch app');
+        } catch (_) { showToast('Launch failed'); }
+      });
+    } else {
+      springLaunchTileEl(activeEl, () => {
+        showToast(hasNative ? 'Assign an app in Settings → Library' : `Preview: ${tile.title}`);
+      });
+    }
+  };
+
+  // --- Shared Borderless Looping Vertical Carousel Renderer ---
+  const CAT_DOODLE_SVG = `<svg class="vwheel-cat" viewBox="0 0 80 50" fill="none">
+    <path d="M18 42C18 28 24 22 28 14L34 22H46L52 14C56 22 62 28 62 42" stroke="#FAF5EB" stroke-width="2.6" fill="rgba(248,243,232,0.12)" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="33" cy="31" r="2.2" fill="#FAF5EB"/>
+    <circle cx="47" cy="31" r="2.2" fill="#FAF5EB"/>
+    <path d="M35 37Q37.5 40 40 37Q42.5 40 45 37" stroke="#E6C27A" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>`;
+
+  function renderVerticalWheel(container, items, activeIdx, contextLabel, showCat, onSelect, onHover) {
+    const n = items.length;
+    if (!n) return;
+    let stage = container.querySelector('.vwheel-stage');
+    if (!stage) {
+      container.innerHTML = '';
+      stage = document.createElement('div');
+      stage.className = 'vwheel-stage';
+      container.appendChild(stage);
+    }
+    stage.innerHTML = (contextLabel ? `<div class="vwheel-context">${escapeHtml(contextLabel)}</div>` : '') +
+      (showCat ? CAT_DOODLE_SVG : '') +
+      `<div class="vwheel-hint">↑ ↓ Choose · A Confirm · B Close</div>`;
+
+    items.forEach((item, i) => {
+      // Shortest signed circular distance so wheel loops seamlessly!
+      let d = (i - activeIdx) % n;
+      if (d > n / 2) d -= n;
+      if (d < -n / 2) d += n;
+      const absD = Math.abs(d);
+      if (absD > 3) return;
+
+      const yOff = d * 68;
+      const scale = absD === 0 ? 1.0 : absD === 1 ? 0.80 : absD === 2 ? 0.64 : 0.50;
+      const opacity = absD === 0 ? 1.0 : absD === 1 ? 0.66 : absD === 2 ? 0.34 : 0.14;
+      const blur = absD === 0 ? 0 : absD === 1 ? 1.1 : absD === 2 ? 2.4 : 3.8;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vwheel-item' + (absD === 0 ? ' is-active' : '');
+      btn.style.transform = `translate(-50%, calc(-50% + ${yOff}px)) scale(${scale})`;
+      btn.style.opacity = String(opacity);
+      btn.style.filter = blur > 0 ? `blur(${blur}px)` : 'none';
+      btn.style.zIndex = String(10 - absD);
+      btn.innerHTML = `<span class="vwheel-label">${escapeHtml(item.label)}</span>` +
+        (absD === 0 && item.sub ? `<span class="vwheel-sub">${escapeHtml(item.sub)}</span>` : '');
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (absD === 0) onSelect(i, item);
+        else onHover(i);
+      });
+      stage.appendChild(btn);
+    });
+  }
+
+  // Upgrade Start/Play Menu to Borderless Floating Vertical Carousel
+  const startMenuCardEl = startMenuModal.querySelector('.start-menu-card');
+  renderStartMenu = function() {
+    renderVerticalWheel(
+      startMenuCardEl,
+      START_MENU_ITEMS,
+      startMenuIdx,
+      'shire:3',
+      true,
+      (i, item) => { closeStartMenu(); item.run(); },
+      (i) => { startMenuIdx = i; renderStartMenu(); AudioEngine.play('navigate'); }
+    );
+  };
+  openStartMenu = function() {
+    startMenuIdx = 0;
+    renderStartMenu();
+    startMenuModal.classList.add('open');
+    AudioEngine.play('confirm');
+  };
+
+  // Upgrade Y Button Info/Options Menu to Borderless Floating Vertical Carousel
+  let infoWheelIdx = 0;
+  let infoWheelItems = [];
+  const infoSheetEl = tileInfoModal.querySelector('.overlay-sheet');
+  const renamePillModal = document.getElementById('rename-pill-modal');
+  const renamePillInput = document.getElementById('rename-pill-input');
+
+  function openRenamePill(tileId, currentTitle) {
+    renamePillInput.value = currentTitle || '';
+    renamePillModal.dataset.targetId = tileId;
+    renamePillModal.classList.add('open');
+    AudioEngine.play('confirm');
+    setTimeout(() => renamePillInput.focus(), 60);
+  }
+  function closeRenamePill() {
+    renamePillModal.classList.remove('open');
+    renamePillInput.blur();
+  }
+  document.getElementById('rename-pill-cancel').addEventListener('click', () => { closeRenamePill(); AudioEngine.play('back'); });
+  document.getElementById('rename-pill-save').addEventListener('click', () => {
+    const tid = renamePillModal.dataset.targetId;
+    const val = renamePillInput.value.trim();
+    if (tid && val) {
+      customTitles[tid] = val;
+      const f = folders.find(x => x.id === tid); if (f) f.name = val;
+      rebuildTiles(); renderTiles(); saveState(); showToast('Renamed!');
+    }
+    closeRenamePill();
+    AudioEngine.play('confirm');
+  });
+  renamePillInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('rename-pill-save').click(); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeRenamePill(); }
+  });
+
+  function buildInfoWheelItems(tileId) {
+    const tile = state.tiles.find(t => t.id === tileId);
+    if (!tile) return [];
+    const isFav = state.favorites.includes(tileId);
+    const hasCustomIcon = !!(customIconMap[tileId] && customIconMap[tileId].url);
+    const hasSong = !!(customAudioMap[tileId] && customAudioMap[tileId].name);
+    const mapped = tileMappings[tileId];
+    const items = [
+      { label: 'Custom Icon', sub: hasCustomIcon ? 'Replace image' : 'Pick logo or art', run: () => {
+          closeTileInfo();
+          if (hasNative && window.WisteriaNative.pickIconFile) window.WisteriaNative.pickIconFile(tileId);
+          else showToast('Custom icon picker runs on Android / RP6');
+        }
+      },
+      { label: 'Rename', sub: tile.title, run: () => { closeTileInfo(); openRenamePill(tileId, tile.title); } },
+      { label: 'Hover Song', sub: hasSong ? customAudioMap[tileId].name : 'Assign audio track', run: () => {
+          closeTileInfo();
+          if (hasNative && window.WisteriaNative.pickAudioFile) window.WisteriaNative.pickAudioFile(tileId);
+          else showToast('Audio picker runs on Android / RP6');
+        }
+      },
+      { label: isFav ? 'Unpin Favorite' : 'Pin Favorite', sub: isFav ? 'Pinned to top' : 'Mark as favorite', run: () => {
+          const i = state.favorites.indexOf(tileId);
+          if (i >= 0) state.favorites.splice(i, 1); else state.favorites.push(tileId);
+          renderTiles(); saveState(); closeTileInfo(); AudioEngine.play('toggle');
+        }
+      },
+      { label: 'Move Left', sub: 'Shift tile earlier', run: () => { moveTileOrder(tileId, -1); AudioEngine.play('navigate'); } },
+      { label: 'Move Right', sub: 'Shift tile later', run: () => { moveTileOrder(tileId, 1); AudioEngine.play('navigate'); } },
+    ];
+    if (mapped && mapped.packageName) {
+      items.push({ label: 'App Info', sub: 'Android details & force stop', run: () => {
+          closeTileInfo();
+          if (hasNative && window.WisteriaNative.openAppInfo) window.WisteriaNative.openAppInfo(mapped.packageName);
+        }
+      });
+    }
+    if (hasCustomIcon) {
+      items.push({ label: 'Reset Icon', sub: 'Restore default art', run: () => {
+          delete customIconMap[tileId];
+          if (hasNative && window.WisteriaNative.clearCustomIcon) window.WisteriaNative.clearCustomIcon(tileId);
+          renderTiles(); closeTileInfo(); AudioEngine.play('back');
+        }
+      });
+    }
+    items.push({ label: 'Done', sub: 'Close options', run: () => closeTileInfo() });
+    return items;
+  }
+
+  function renderInfoWheel() {
+    const tile = state.tiles.find(t => t.id === infoTargetId);
+    renderVerticalWheel(
+      infoSheetEl,
+      infoWheelItems,
+      infoWheelIdx,
+      tile ? tile.title : 'Options',
+      false,
+      (i, item) => item.run(),
+      (i) => { infoWheelIdx = i; renderInfoWheel(); AudioEngine.play('navigate'); }
+    );
+  }
+
+  openTileInfo = function(tileId) {
+    const tile = state.tiles.find(t => t.id === tileId);
+    if (!tile) return;
+    infoTargetId = tileId;
+    infoWheelIdx = 0;
+    infoWheelItems = buildInfoWheelItems(tileId);
+    renderInfoWheel();
+    tileInfoModal.classList.add('open');
+    AudioEngine.play('confirm');
+  };
+
+  // --- Full Controller Navigation for Close Software? (X) ---
+  let closeBtnFocusIdx = 0;
+  function getCloseButtons() {
+    return Array.from(document.querySelectorAll('#close-app-btn-row .close-btn-v16'))
+      .filter(b => b.style.display !== 'none');
+  }
+  function updateCloseBtnFocus() {
+    const btns = getCloseButtons();
+    if (!btns.length) return;
+    closeBtnFocusIdx = ((closeBtnFocusIdx % btns.length) + btns.length) % btns.length;
+    btns.forEach((b, i) => b.classList.toggle('focused', i === closeBtnFocusIdx));
+  }
+  const _origOpenCloseApp = openCloseAppDialog;
+  openCloseAppDialog = function() {
+    _origOpenCloseApp();
+    closeBtnFocusIdx = 0;
+    updateCloseBtnFocus();
+  };
+
+  // --- Pinned Shortcuts + Custom URI Helper inside + Apps ---
+  function loadPinnedShortcutsList() {
+    if (!(hasNative && window.WisteriaNative.getPinnedShortcuts)) return [];
+    try { return JSON.parse(window.WisteriaNative.getPinnedShortcuts() || '[]'); } catch (_) { return []; }
+  }
+  window.ShireShortcutAdded = function() {
+    showToast('Shortcut pinned!');
+    if (openFolderId) openFolder(openFolderId);
+  };
+
+  // Enhance App Picker to show Pinned Shortcuts & Custom Launch URI helper
+  const _origOpenAppPicker = openAppPicker;
+  openAppPicker = function(mode, targetId) {
+    _origOpenAppPicker(mode, targetId);
+    const list = document.getElementById('picker-app-list');
+    if (!list) return;
+
+    // Prepend pinned shortcuts (e.g., Fire Emblem from Peanuts Native!)
+    const shortcuts = loadPinnedShortcutsList();
+    if (shortcuts.length && mode === 'folder') {
+      shortcuts.forEach(sc => {
+        const row = document.createElement('div');
+        row.className = 'app-item';
+        row.innerHTML = `<div style="display:flex;align-items:center;gap:10px;">
+          <img src="${sc.iconUrl}" style="width:28px;height:28px;border-radius:7px;object-fit:cover;" onerror="this.style.display='none'" />
+          <span>${escapeHtml(sc.name)}<span class="picker-sc-badge">SHORTCUT</span></span>
+        </div><span style="font-size:11px;color:#6B655B;">Add</span>`;
+        row.addEventListener('click', () => {
+          const f = folders.find(x => x.id === targetId);
+          if (f) {
+            const scPkg = `shortcut::${sc.packageName}::${sc.shortcutId}`;
+            if (!f.items.some(it => it.packageName === scPkg)) {
+              f.items.push({ name: sc.name, packageName: scPkg, shortcutPkg: sc.packageName, shortcutId: sc.shortcutId, iconUrl: sc.iconUrl, isShortcut: true });
+              saveState(); renderTiles(); showToast(`Added ${sc.name}`);
+            }
+          }
+          document.getElementById('app-picker-modal').classList.remove('open');
+          if (openFolderId) openFolder(openFolderId);
+        });
+        list.insertBefore(row, list.firstChild);
+      });
+    }
+
+    // Add Custom Launch URI / Intent helper inside picker
+    const sheet = document.querySelector('#app-picker-modal .overlay-sheet');
+    if (sheet && !sheet.querySelector('.picker-uri-box') && mode === 'folder') {
+      const box = document.createElement('div');
+      box.className = 'picker-uri-box';
+      box.innerHTML = `<div style="font-size:11.5px;font-weight:700;color:#4A5A64;">Add Custom Shortcut / Launch URI</div>
+        <div class="picker-uri-row">
+          <input type="text" class="text-input" id="custom-uri-name" placeholder="Name (e.g. Fire Emblem)" style="flex:0.9;min-width:0;padding:6px 10px;font-size:12.5px;" />
+          <input type="text" class="text-input" id="custom-uri-val" placeholder="intent:// or content:// URI" style="flex:1.4;min-width:0;padding:6px 10px;font-size:12.5px;" />
+          <button type="button" class="cozy-btn primary compact" id="custom-uri-add">Add</button>
+        </div>`;
+      sheet.appendChild(box);
+      box.querySelector('#custom-uri-add').addEventListener('click', () => {
+        const nm = box.querySelector('#custom-uri-name').value.trim();
+        const uri = box.querySelector('#custom-uri-val').value.trim();
+        if (!nm || !uri) { showToast('Enter both a name and URI'); return; }
+        const f = folders.find(x => x.id === targetId);
+        if (f) {
+          f.items.push({ name: nm, packageName: `uri::${Date.now()}`, customUri: uri, isUri: true });
+          saveState(); renderTiles(); showToast(`Added ${nm}`);
+          box.querySelector('#custom-uri-name').value = '';
+          box.querySelector('#custom-uri-val').value = '';
+        }
+        document.getElementById('app-picker-modal').classList.remove('open');
+        if (openFolderId) openFolder(openFolderId);
+      });
+    }
+  };
+
+  // --- Full-Screen Dedicated Folder Page (like Cocoon!) with controller focus ---
+  let folderFocusIdx = 0;
+  function updateFolderFocus() {
+    const els = Array.from(document.querySelectorAll('#folder-grid .folder-app-v16'));
+    if (!els.length) return;
+    folderFocusIdx = ((folderFocusIdx % els.length) + els.length) % els.length;
+    els.forEach((el, i) => el.classList.toggle('focused', i === folderFocusIdx));
+    els[folderFocusIdx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  openFolder = function(folderId) {
+    const f = folders.find(x => x.id === folderId);
+    if (!f) return;
+    openFolderId = folderId;
+    folderFocusIdx = 0;
+    document.getElementById('folder-overlay-title').textContent = f.name;
+    document.getElementById('folder-overlay-sub').textContent =
+      f.items.length ? `${f.items.length} item${f.items.length === 1 ? '' : 's'} · A Launch · + Apps to add` : 'Empty folder — tap + Apps to add apps or shortcuts';
+    const grid = document.getElementById('folder-grid');
+    grid.innerHTML = '';
+
+    f.items.forEach((app, idx) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'folder-app-v16' + (idx === 0 ? ' focused' : '');
+      const iconKey = app.packageName;
+      const customUrl = customIconMap[iconKey] && customIconMap[iconKey].url;
+      const iconSrc = customUrl || app.iconUrl || (hasNative && !app.isUri && !app.isShortcut ? `https://wisteria.local/appicon/${encodeURIComponent(app.packageName)}` : '');
+      const initial = (app.name || '?').trim().charAt(0).toUpperCase();
+
+      card.innerHTML = `
+        ${app.isShortcut ? '<span class="fapp-sc-badge">SHORTCUT</span>' : ''}
+        <span class="fapp-edit-dot" title="Custom icon">✎</span>
+        <div class="fapp-icon">
+          ${iconSrc ? `<img src="${iconSrc}" alt="" onerror="this.remove();this.parentElement.textContent='${initial}'" />` : initial}
+        </div>
+        <div class="fapp-label">${escapeHtml(app.name)}</div>
+      `;
+
+      card.querySelector('.fapp-edit-dot').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (hasNative && window.WisteriaNative.pickIconFile) window.WisteriaNative.pickIconFile(iconKey);
+        else showToast('Custom icon picker runs on Android / RP6');
+      });
+
+      card.addEventListener('click', () => {
+        AudioEngine.play('launch');
+        state.launching = true;
+        const wrap = document.getElementById('launch-icon-wrap');
+        wrap.innerHTML = iconSrc ? `<img src="${iconSrc}" style="width:100%;height:100%;object-fit:cover;border-radius:18px;" />` : `<div style="font-size:38px;font-weight:700;">${initial}</div>`;
+        wrap.style.background = 'rgba(248,243,232,0.92)';
+        document.getElementById('launch-title').textContent = app.name;
+        document.getElementById('launch-sub').textContent = '';
+        launchOverlay.classList.add('active');
+        setTimeout(() => {
+          if (hasNative) {
+            try {
+              if (app.isShortcut && window.WisteriaNative.launchShortcut) {
+                window.WisteriaNative.launchShortcut(app.shortcutPkg, app.shortcutId, app.name);
+              } else if (app.isUri && window.WisteriaNative.launchIntentUri) {
+                window.WisteriaNative.launchIntentUri(app.customUri, app.name);
+              } else {
+                window.WisteriaNative.launchApp(app.packageName, '');
+              }
+            } catch (_) {}
+          } else {
+            showToast(`Preview: ${app.name}`);
+          }
+          setTimeout(() => window.shireResetLaunch(), 550);
+        }, 280);
+      });
+      grid.appendChild(card);
+    });
+
+    folderOverlay.classList.add('open');
+    AudioEngine.play('confirm');
+  };
+
+  // --- Add iOS rounded icon squares to Settings sidebar + Done button ---
+  const iosTabMeta = {
+    appearance: { bg: '#C89B4B', ico: '☀' },
+    audio:      { bg: '#6E8B6B', ico: '♪' },
+    library:    { bg: '#4E7292', ico: '⊞' },
+    controls:   { bg: '#6A655D', ico: '◈' }
+  };
+  document.querySelectorAll('#settings-modal .nav-tab').forEach(tab => {
+    const k = tab.dataset.tab;
+    if (iosTabMeta[k] && !tab.querySelector('.ios-icon-sq')) {
+      const sq = document.createElement('span');
+      sq.className = 'ios-icon-sq';
+      sq.style.background = iosTabMeta[k].bg;
+      sq.textContent = iosTabMeta[k].ico;
+      tab.insertBefore(sq, tab.firstChild);
+    }
+  });
+  const sb = document.querySelector('#settings-modal .settings-sidebar');
+  if (sb && !sb.querySelector('.ios-done-btn')) {
+    const dBtn = document.createElement('button');
+    dBtn.type = 'button'; dBtn.className = 'ios-done-btn'; dBtn.textContent = 'Done (B)';
+    dBtn.addEventListener('click', () => closeSettings());
+    sb.appendChild(dBtn);
+  }
+
+  // --- Update Master Controller Handler for v1.6 ---
+  const _origKeyV16 = window.wisteriaNativeKey;
+  window.wisteriaNativeKey = function(action) {
+    if (splashEl && !splashEl.classList.contains('hide')) { hideSplash(); return; }
+    if (renamePillModal && renamePillModal.classList.contains('open')) {
+      if (action === 'back') { closeRenamePill(); AudioEngine.play('back'); }
+      return;
+    }
+    if (closeAppModal && closeAppModal.classList.contains('open')) {
+      if (action === 'left' || action === 'up') { closeBtnFocusIdx--; updateCloseBtnFocus(); AudioEngine.play('navigate'); }
+      else if (action === 'right' || action === 'down') { closeBtnFocusIdx++; updateCloseBtnFocus(); AudioEngine.play('navigate'); }
+      else if (action === 'confirm') { const btns = getCloseButtons(); if (btns[closeBtnFocusIdx]) btns[closeBtnFocusIdx].click(); }
+      else if (action === 'back') closeCloseAppDialog();
+      return;
+    }
+    if (tileInfoModal && tileInfoModal.classList.contains('open')) {
+      if (action === 'up') { infoWheelIdx = (infoWheelIdx - 1 + infoWheelItems.length) % infoWheelItems.length; renderInfoWheel(); AudioEngine.play('navigate'); }
+      else if (action === 'down') { infoWheelIdx = (infoWheelIdx + 1) % infoWheelItems.length; renderInfoWheel(); AudioEngine.play('navigate'); }
+      else if (action === 'confirm') { const it = infoWheelItems[infoWheelIdx]; if (it) it.run(); }
+      else if (action === 'back') closeTileInfo();
+      return;
+    }
+    if (folderOverlay && folderOverlay.classList.contains('open') && !document.getElementById('app-picker-modal').classList.contains('open')) {
+      if (action === 'right' || action === 'down') { folderFocusIdx++; updateFolderFocus(); AudioEngine.play('navigate'); return; }
+      if (action === 'left' || action === 'up') { folderFocusIdx--; updateFolderFocus(); AudioEngine.play('navigate'); return; }
+      if (action === 'confirm') {
+        const els = document.querySelectorAll('#folder-grid .folder-app-v16');
+        if (els[folderFocusIdx]) els[folderFocusIdx].click();
+        return;
+      }
+      if (action === 'back') { closeFolder(); return; }
+    }
+    _origKeyV16(action);
+  };
+
+  // Auto-seed Peanuts Native inside Switch folder if installed & empty
+  const swFolder = folders.find(x => x.id === 'folder_switch');
+  if (swFolder && !swFolder.items.length && installedApps.length) {
+    const pn = installedApps.find(a => a.name.toLowerCase().includes('peanuts'));
+    if (pn) swFolder.items.push({ name: pn.name, packageName: pn.packageName });
+  }
+
+  initScene();
     saveState();
     AudioEngine.play('toggle');
   }
@@ -3196,7 +4359,7 @@
       if (justPressed(5)) window.wisteriaNativeKey('topbar');  // R1 -> Quick Bar
       if (justPressed(4)) window.wisteriaNativeKey('layout');  // L1 -> Layout
       if (justPressed(9)) window.wisteriaNativeKey('menu'); // Start -> centered menu
-      if (justPressed(8)) window.wisteriaNativeKey('topbar'); // Select -> top pill
+      // Select / Stop disabled in v1.6 (R1 only opens top pill)
       if (justPressed(3)) window.wisteriaNativeKey('info'); // Y -> info & edit
       if (justPressed(2)) window.wisteriaNativeKey('close_app'); // X -> close running app
       // Note: buttons 10 (L3) & 11 (R3) are deliberately ignored!
@@ -3210,7 +4373,7 @@
   renderTiles();
 
 
-  /* ===== SHIRE:3 v1.5 UPGRADES ===== */
+  /* ===== SHIRE:3 v1.6 UPGRADES ===== */
   let customIconMap = {}; // { targetId: { url, name, fileName } }
   let customTitles = {};  // { tileId: "Renamed Label" }
   let startMenuIdx = 0;
@@ -3553,7 +4716,7 @@
     });
   };
 
-  // Remap controller actions for v1.5 (Start -> menu, Y -> info, X -> close_app, R1 -> topbar, L1 -> layout)
+  // Remap controller actions for v1.6 (Start -> menu, Y -> info, X -> close_app, R1 -> topbar, L1 -> layout)
   const _origKeyV15 = window.wisteriaNativeKey;
   window.wisteriaNativeKey = function(action) {
     if (splashEl && !splashEl.classList.contains('hide')) { hideSplash(); return; }

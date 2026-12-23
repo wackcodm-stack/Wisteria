@@ -2,10 +2,13 @@ package com.sam.wisteria
 
 import android.annotation.SuppressLint
 import android.app.ActivityManager
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
+import android.content.pm.LauncherApps
+import android.content.pm.ShortcutInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -17,6 +20,7 @@ import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Process
 import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.provider.Settings
@@ -55,6 +59,9 @@ class MainActivity : AppCompatActivity() {
     private val audioPrefsKey = "custom_audio_map_json"
     private val iconPrefsKey = "custom_icon_map_json"
     private val wallpaperPrefsKey = "custom_wallpaper_json"
+    private val lastPkgKey = "last_launched_pkg"
+    private val lastNameKey = "last_launched_name"
+    private val pinnedShortcutsKey = "pinned_shortcuts_json"
     private val localHost = "wisteria.local"
     private var pendingAudioTargetId: String? = null
     private var pendingIconTargetId: String? = null
@@ -62,6 +69,15 @@ class MainActivity : AppCompatActivity() {
     private var lastMotionDir: String? = null
     private var lastLaunchedPkg: String? = null
     private var lastLaunchedName: String? = null
+    private var screenReceiverRegistered = false
+
+    private val screenOffReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_SCREEN_OFF) {
+                pauseWebAudioAndView()
+            }
+        }
+    }
 
     private val audioDir: File
         get() = File(filesDir, "custom_audio").apply { if (!exists()) mkdirs() }
@@ -101,6 +117,11 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Restore persisted last launched app across kills/restarts
+        val sp = getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+        lastLaunchedPkg = sp.getString(lastPkgKey, null)?.takeIf { it.isNotBlank() }
+        lastLaunchedName = sp.getString(lastNameKey, null)?.takeIf { it.isNotBlank() }
+
         enableImmersiveFullscreen()
         requestHighRefreshRate()
 
@@ -138,6 +159,7 @@ class MainActivity : AppCompatActivity() {
                             path.startsWith("/wallpaper/") -> serveLocalFile(wallpaperDir, uri.lastPathSegment, false, request)
                             path.startsWith("/icon/") -> serveLocalFile(iconDir, uri.lastPathSegment, false, request)
                             path.startsWith("/appicon/") -> serveNativeAppIcon(uri.lastPathSegment)
+                            path.startsWith("/shortcuticon/") -> serveShortcutIcon(uri.lastPathSegment)
                             else -> super.shouldInterceptRequest(view, request)
                         }
                     }
@@ -149,6 +171,108 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContentView(webView)
+
+        try {
+            val f = IntentFilter(Intent.ACTION_SCREEN_OFF)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(screenOffReceiver, f, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                registerReceiver(screenOffReceiver, f)
+            }
+            screenReceiverRegistered = true
+        } catch (_: Throwable) {}
+
+        handlePinShortcutIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handlePinShortcutIntent(intent)
+    }
+
+    private fun handlePinShortcutIntent(intent: Intent?) {
+        if (intent == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        if (intent.action != LauncherApps.ACTION_CONFIRM_PIN_SHORTCUT) return
+        try {
+            val launcherApps = getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps ?: return
+            val req = launcherApps.getPinItemRequest(intent) ?: return
+            if (req.requestType == LauncherApps.PinItemRequest.REQUEST_TYPE_SHORTCUT) {
+                val info = req.shortcutInfo ?: return
+                req.accept()
+                savePinnedShortcut(info)
+                runOnUiThread {
+                    if (::webView.isInitialized) {
+                        webView.evaluateJavascript("if(window.ShireShortcutAdded) window.ShireShortcutAdded();", null)
+                    }
+                }
+            }
+        } catch (_: Throwable) {}
+    }
+
+    private fun savePinnedShortcut(info: ShortcutInfo) {
+        try {
+            val pkg = info.`package`
+            val id = info.id
+            val label = (info.shortLabel ?: info.longLabel ?: id).toString()
+            val key = "${pkg}::${id}"
+            val obj = loadJsonPrefs(pinnedShortcutsKey)
+            obj.put(key, JSONObject()
+                .put("key", key)
+                .put("packageName", pkg)
+                .put("shortcutId", id)
+                .put("name", label)
+                .put("iconUrl", "https://$localHost/shortcuticon/${Uri.encode(key)}")
+            )
+            saveJsonPrefs(pinnedShortcutsKey, obj)
+            // Cache icon eagerly
+            cacheShortcutIcon(pkg, id, key)
+        } catch (_: Throwable) {}
+    }
+
+    private fun cacheShortcutIcon(pkg: String, shortcutId: String, key: String): File? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return null
+        return try {
+            val safe = key.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+            val cached = File(appIconCacheDir, "sc_$safe.png")
+            if (cached.exists()) return cached
+            val la = getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps ?: return null
+            val q = LauncherApps.ShortcutQuery()
+                .setPackage(pkg)
+                .setShortcutIds(listOf(shortcutId))
+                .setQueryFlags(
+                    LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED or
+                        LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or
+                        LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST
+                )
+            val info = la.getShortcuts(q, Process.myUserHandle())?.firstOrNull() ?: return null
+            val d = la.getShortcutIconDrawable(info, resources.displayMetrics.densityDpi) ?: return null
+            val bmp = drawableToBitmap(d, 192)
+            FileOutputStream(cached).use { out -> bmp.compress(Bitmap.CompressFormat.PNG, 92, out) }
+            bmp.recycle()
+            cached
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun serveShortcutIcon(encodedKey: String?): WebResourceResponse? {
+        val key = Uri.decode(encodedKey ?: "") ?: return null
+        val parts = key.split("::", limit = 2)
+        if (parts.size != 2) return null
+        val pkg = parts[0]
+        val sid = parts[1]
+        val file = cacheShortcutIcon(pkg, sid, key)
+        if (file != null && file.exists()) {
+            return try {
+                WebResourceResponse(
+                    "image/png", null, 200, "OK",
+                    mapOf("Access-Control-Allow-Origin" to "*", "Cache-Control" to "public, max-age=604800"),
+                    FileInputStream(file)
+                )
+            } catch (_: Throwable) { null }
+        }
+        return serveNativeAppIcon(pkg)
     }
 
     private fun serveNativeAppIcon(pkgRaw: String?): WebResourceResponse? {
@@ -354,6 +478,15 @@ class MainActivity : AppCompatActivity() {
         }.start()
     }
 
+    private fun persistLastLaunched(pkg: String, name: String) {
+        lastLaunchedPkg = pkg
+        lastLaunchedName = name
+        getSharedPreferences(prefsName, Context.MODE_PRIVATE).edit()
+            .putString(lastPkgKey, pkg)
+            .putString(lastNameKey, name)
+            .apply()
+    }
+
     private fun loadJsonPrefs(key: String): JSONObject {
         val raw = getSharedPreferences(prefsName, Context.MODE_PRIVATE).getString(key, "{}") ?: "{}"
         return try { JSONObject(raw) } catch (_: Throwable) { JSONObject() }
@@ -370,18 +503,37 @@ class MainActivity : AppCompatActivity() {
         caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
     } catch (_: Throwable) { false }
 
+    private fun pauseWebAudioAndView() {
+        runOnUiThread {
+            if (::webView.isInitialized) {
+                try {
+                    webView.evaluateJavascript("if(window.shirePauseAudio) window.shirePauseAudio();", null)
+                } catch (_: Throwable) {}
+                webView.onPause()
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         enableImmersiveFullscreen()
         if (::webView.isInitialized) {
             webView.onResume()
-            webView.evaluateJavascript("if(window.wisteriaUpdateStatus) window.wisteriaUpdateStatus();", null)
+            webView.evaluateJavascript(
+                "if(window.shireResetLaunch) window.shireResetLaunch(); if(window.shireResumeAudio) window.shireResumeAudio(); if(window.wisteriaUpdateStatus) window.wisteriaUpdateStatus();",
+                null
+            )
         }
     }
 
     override fun onPause() {
-        if (::webView.isInitialized) webView.onPause()
+        pauseWebAudioAndView()
         super.onPause()
+    }
+
+    override fun onStop() {
+        pauseWebAudioAndView()
+        super.onStop()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -411,9 +563,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        // Strictly swallow L3 / R3 so thumbstick clicks never trigger actions
+        // Strictly swallow L3 / R3 / Select / Media Stop so they never open menus or top pill
         if (event.keyCode == KeyEvent.KEYCODE_BUTTON_THUMBL ||
-            event.keyCode == KeyEvent.KEYCODE_BUTTON_THUMBR
+            event.keyCode == KeyEvent.KEYCODE_BUTTON_THUMBR ||
+            event.keyCode == KeyEvent.KEYCODE_BUTTON_SELECT ||
+            event.keyCode == KeyEvent.KEYCODE_MEDIA_STOP
         ) return true
 
         if (event.action == KeyEvent.ACTION_DOWN) {
@@ -429,7 +583,6 @@ class MainActivity : AppCompatActivity() {
                 KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_MENU -> "menu"
                 KeyEvent.KEYCODE_BUTTON_Y -> "info"
                 KeyEvent.KEYCODE_BUTTON_X -> "close_app"
-                KeyEvent.KEYCODE_BUTTON_SELECT -> "topbar"
                 else -> null
             }
             if (mappedAction != null && ::webView.isInitialized) {
@@ -458,7 +611,7 @@ class MainActivity : AppCompatActivity() {
             val now = SystemClock.uptimeMillis()
             if (dir == null) {
                 lastMotionDir = null
-            } else if (dir != lastMotionDir || now - lastMotionNavTime >= 210L) {
+            } else if (dir != lastMotionDir || now - lastMotionNavTime >= 200L) {
                 lastMotionDir = dir
                 lastMotionNavTime = now
                 if (::webView.isInitialized) {
@@ -471,6 +624,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        if (screenReceiverRegistered) {
+            try { unregisterReceiver(screenOffReceiver) } catch (_: Throwable) {}
+            screenReceiverRegistered = false
+        }
         if (::webView.isInitialized) {
             webView.removeJavascriptInterface("WisteriaNative")
             webView.destroy()
@@ -517,6 +674,95 @@ class MainActivity : AppCompatActivity() {
             }
             arr.toString()
         } catch (_: Throwable) { "[]" }
+
+        @JavascriptInterface
+        fun getPinnedShortcuts(): String {
+            val out = JSONArray()
+            val seen = HashSet<String>()
+            // 1. Saved shortcuts received via CONFIRM_PIN_SHORTCUT
+            val saved = loadJsonPrefs(pinnedShortcutsKey)
+            val it = saved.keys()
+            while (it.hasNext()) {
+                val k = it.next()
+                val o = saved.optJSONObject(k) ?: continue
+                if (seen.add(k)) out.put(o)
+            }
+            // 2. Query live pinned shortcuts via LauncherApps (requires default Home or system grant)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+                try {
+                    val la = getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
+                    if (la != null && la.hasShortcutHostPermission()) {
+                        val q = LauncherApps.ShortcutQuery().setQueryFlags(
+                            LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED
+                        )
+                        val shortcuts = la.getShortcuts(q, Process.myUserHandle()) ?: emptyList()
+                        for (sc in shortcuts) {
+                            val key = "${sc.`package`}::${sc.id}"
+                            if (!seen.add(key)) continue
+                            val label = (sc.shortLabel ?: sc.longLabel ?: sc.id).toString()
+                            cacheShortcutIcon(sc.`package`, sc.id, key)
+                            out.put(JSONObject()
+                                .put("key", key)
+                                .put("packageName", sc.`package`)
+                                .put("shortcutId", sc.id)
+                                .put("name", label)
+                                .put("iconUrl", "https://$localHost/shortcuticon/${Uri.encode(key)}")
+                            )
+                        }
+                    }
+                } catch (_: Throwable) {}
+            }
+            return out.toString()
+        }
+
+        @JavascriptInterface
+        fun removePinnedShortcut(key: String) {
+            try {
+                val obj = loadJsonPrefs(pinnedShortcutsKey)
+                obj.remove(key)
+                saveJsonPrefs(pinnedShortcutsKey, obj)
+            } catch (_: Throwable) {}
+        }
+
+        @JavascriptInterface
+        fun launchShortcut(pkg: String, shortcutId: String, label: String): String {
+            val res = JSONObject()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+                try {
+                    val la = getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
+                    if (la != null) {
+                        la.startShortcut(pkg, shortcutId, null, null, Process.myUserHandle())
+                        persistLastLaunched(pkg, label.ifBlank { resolveAppName(pkg) })
+                        return res.put("ok", true).put("mode", "shortcut").toString()
+                    }
+                } catch (e: Throwable) {
+                    return res.put("ok", false).put("message", e.message ?: "Shortcut launch failed").toString()
+                }
+            }
+            return res.put("ok", false).put("message", "Shortcuts unavailable").toString()
+        }
+
+        @JavascriptInterface
+        fun launchIntentUri(uriStr: String, label: String): String {
+            val res = JSONObject()
+            if (uriStr.isBlank()) return res.put("ok", false).put("message", "Empty URI").toString()
+            return try {
+                val i = Intent.parseUri(uriStr, Intent.URI_INTENT_SCHEME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(i)
+                val pkg = i.`package` ?: i.component?.packageName ?: "custom"
+                persistLastLaunched(pkg, label.ifBlank { resolveAppName(pkg) })
+                res.put("ok", true).put("mode", "intent_uri").toString()
+            } catch (_: Throwable) {
+                try {
+                    val i = Intent(Intent.ACTION_VIEW, Uri.parse(uriStr)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(i)
+                    persistLastLaunched("custom", label.ifBlank { "Shortcut" })
+                    res.put("ok", true).put("mode", "view_uri").toString()
+                } catch (e: Throwable) {
+                    res.put("ok", false).put("message", e.message ?: "Could not open URI").toString()
+                }
+            }
+        }
 
         @JavascriptInterface
         fun pickAudioFile(targetId: String) = runOnUiThread {
@@ -581,21 +827,25 @@ class MainActivity : AppCompatActivity() {
             val result = JSONObject()
             if (targetPackage.isBlank()) return result.put("ok", false).put("message", "No app mapped").toString()
             if (extraUri.isNotBlank()) {
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(extraUri)).setPackage(targetPackage)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
-                    lastLaunchedPkg = targetPackage
-                    lastLaunchedName = resolveAppName(targetPackage)
-                    return result.put("ok", true).put("mode", "uri").toString()
-                } catch (_: Throwable) {}
+                if (extraUri.startsWith("intent:")) {
+                    val r = launchIntentUri(extraUri, resolveAppName(targetPackage))
+                    val jo = JSONObject(r)
+                    if (jo.optBoolean("ok")) return r
+                } else {
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(extraUri)).setPackage(targetPackage)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                        persistLastLaunched(targetPackage, resolveAppName(targetPackage))
+                        return result.put("ok", true).put("mode", "uri").toString()
+                    } catch (_: Throwable) {}
+                }
             }
             return try {
                 val i = packageManager.getLaunchIntentForPackage(targetPackage)
                 if (i != null) {
                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     startActivity(i)
-                    lastLaunchedPkg = targetPackage
-                    lastLaunchedName = resolveAppName(targetPackage)
+                    persistLastLaunched(targetPackage, resolveAppName(targetPackage))
                     result.put("ok", true).put("mode", "package").toString()
                 } else result.put("ok", false).put("message", "App not found").toString()
             } catch (e: Throwable) {
@@ -610,21 +860,28 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun getLastLaunchedApp(): String {
+            val sp = getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+            val pkg = lastLaunchedPkg ?: sp.getString(lastPkgKey, "") ?: ""
+            val name = lastLaunchedName ?: sp.getString(lastNameKey, "") ?: ""
             val o = JSONObject()
-            o.put("packageName", lastLaunchedPkg ?: "")
-            o.put("name", lastLaunchedName ?: "")
+            o.put("packageName", pkg)
+            o.put("name", name)
             return o.toString()
         }
 
         @JavascriptInterface
         fun closeApp(pkg: String): String {
-            val target = pkg.ifBlank { lastLaunchedPkg ?: "" }
+            val sp = getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+            val target = pkg.ifBlank { lastLaunchedPkg ?: sp.getString(lastPkgKey, "") ?: "" }
             val res = JSONObject()
             if (target.isBlank()) return res.put("ok", false).put("message", "No recent app running").toString()
             return try {
                 val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
                 am.killBackgroundProcesses(target)
-                if (target == lastLaunchedPkg) { lastLaunchedPkg = null; lastLaunchedName = null }
+                if (target == lastLaunchedPkg || target == sp.getString(lastPkgKey, "")) {
+                    lastLaunchedPkg = null; lastLaunchedName = null
+                    sp.edit().remove(lastPkgKey).remove(lastNameKey).apply()
+                }
                 res.put("ok", true).put("message", "Closed background process").toString()
             } catch (e: Throwable) {
                 res.put("ok", false).put("message", e.message ?: "Could not close").toString()
