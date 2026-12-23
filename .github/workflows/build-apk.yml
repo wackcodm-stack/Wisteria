@@ -19,26 +19,22 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android 35 SDK & Build Tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.10.2
+          gradle-version: '8.9'
 
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Rename APK to Wisteria-debug.apk
-        run: cp app/build/outputs/apk/debug/app-debug.apk Wisteria-debug.apk
-
-      - name: Upload Wisteria-debug.apk
+      - name: Upload Wisteria-debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: Wisteria-debug-apk
-          path: Wisteria-debug.apk
+          name: Wisteria-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30

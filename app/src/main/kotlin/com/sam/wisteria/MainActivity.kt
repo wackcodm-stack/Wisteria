@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.net.Uri
 import android.os.BatteryManager
@@ -115,9 +116,7 @@ class MainActivity : AppCompatActivity() {
                 lp.preferredDisplayModeId = bestMode.modeId
                 window.attributes = lp
             }
-        } catch (_: Throwable) {
-            // Gracefully stay on default refresh rate
-        }
+        } catch (_: Throwable) {}
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -139,10 +138,7 @@ class MainActivity : AppCompatActivity() {
                 return true
             }
         }
-        if (event.keyCode == KeyEvent.KEYCODE_BACK) {
-            // Home launcher should never exit on Back
-            return true
-        }
+        if (event.keyCode == KeyEvent.KEYCODE_BACK) return true
         return super.dispatchKeyEvent(event)
     }
 
@@ -156,6 +152,31 @@ class MainActivity : AppCompatActivity() {
 
     inner class WisteriaBridge {
 
+        private val knownGameKeywords = listOf(
+            "hoyoverse", "mihoyo", "genshin", "starrail", "zenless", "wuthering",
+            "kurogame", "minecraft", "mojang", "stardew", "terraria", "roblox",
+            "activision", "codm", "requiem", "epicgames", "supercell", "riotgames",
+            "innersloth", "balatro", "deadcells", "hades", "hollowknight", "celeste",
+            "slaythespire", "sega", "capcom", "konami", "square_enix", "bandainamco",
+            "devsisters", "garena", "pubg"
+        )
+
+        @Suppress("DEPRECATION")
+        private fun isAppGame(ai: ApplicationInfo?, label: String, pkg: String): Boolean {
+            if (ai != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                    ai.category == ApplicationInfo.CATEGORY_GAME
+                ) {
+                    return true
+                }
+                if ((ai.flags and ApplicationInfo.FLAG_IS_GAME) != 0) {
+                    return true
+                }
+            }
+            val hay = "$label $pkg".lowercase(Locale.getDefault())
+            return knownGameKeywords.any { hay.contains(it) }
+        }
+
         @JavascriptInterface
         fun getInstalledApps(): String {
             return try {
@@ -165,23 +186,25 @@ class MainActivity : AppCompatActivity() {
                 }
                 val resolved = pm.queryIntentActivities(intent, 0)
                 val seen = HashSet<String>()
-                val list = mutableListOf<Pair<String, String>>()
+                val list = mutableListOf<Triple<String, String, Boolean>>()
 
                 for (ri in resolved) {
                     val pkg = ri.activityInfo?.packageName ?: continue
                     if (pkg == packageName || !seen.add(pkg)) continue
                     val label = ri.loadLabel(pm)?.toString()?.trim().orEmpty()
                     if (label.isNotEmpty()) {
-                        list.add(label to pkg)
+                        val gameFlag = isAppGame(ri.activityInfo?.applicationInfo, label, pkg)
+                        list.add(Triple(label, pkg, gameFlag))
                     }
                 }
                 list.sortBy { it.first.lowercase(Locale.getDefault()) }
 
                 val arr = JSONArray()
-                for ((name, pkg) in list) {
+                for ((name, pkg, isGame) in list) {
                     arr.put(JSONObject().apply {
                         put("name", name)
                         put("packageName", pkg)
+                        put("isGame", isGame)
                     })
                 }
                 arr.toString()
@@ -196,8 +219,6 @@ class MainActivity : AppCompatActivity() {
             if (targetPackage.isBlank()) {
                 return result.put("ok", false).put("mode", "error").put("message", "No app mapped").toString()
             }
-
-            // 1. Optional ROM/title deep-link URI (e.g., Peanuts Native -> Fire Emblem: Three Houses)
             if (extraUri.isNotBlank()) {
                 try {
                     val uriIntent = Intent(Intent.ACTION_VIEW, Uri.parse(extraUri)).apply {
@@ -206,12 +227,8 @@ class MainActivity : AppCompatActivity() {
                     }
                     startActivity(uriIntent)
                     return result.put("ok", true).put("mode", "uri").toString()
-                } catch (_: Throwable) {
-                    // Gracefully fall back to opening the mapped app directly
-                }
+                } catch (_: Throwable) {}
             }
-
-            // 2. Standard package launch
             return try {
                 val launchIntent = packageManager.getLaunchIntentForPackage(targetPackage)
                 if (launchIntent != null) {
@@ -229,10 +246,9 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun openSystemSettings() {
             try {
-                val intent = Intent(Settings.ACTION_SETTINGS).apply {
+                startActivity(Intent(Settings.ACTION_SETTINGS).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                startActivity(intent)
+                })
             } catch (_: Throwable) {}
         }
 
@@ -253,15 +269,14 @@ class MainActivity : AppCompatActivity() {
                 obj.put("battery", 80)
                 obj.put("charging", false)
             }
-            val fmt = SimpleDateFormat("h:mm a", Locale.getDefault())
-            obj.put("clock", fmt.format(Date()))
+            obj.put("clock", SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date()))
             return obj.toString()
         }
 
         @JavascriptInterface
         fun loadPrefs(): String {
-            val sp = getSharedPreferences(prefsName, Context.MODE_PRIVATE)
-            return sp.getString("state_json", "") ?: ""
+            return getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+                .getString("state_json", "") ?: ""
         }
 
         @JavascriptInterface

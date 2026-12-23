@@ -200,8 +200,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-end;
-    padding: 0 clamp(14px, 3vw, 40px) clamp(26px, 6.5vh, 66px);
+    justify-content: center;
+    padding: clamp(12px, 3vh, 28px) clamp(14px, 3vw, 40px) clamp(18px, 4.5vh, 44px);
     min-height: 0;
   }
 
@@ -222,7 +222,7 @@
     justify-content: center;
     gap: clamp(14px, 2.4vw, 30px);
     width: 100%;
-    padding: 58px 16px 26px;
+    padding: 56px 16px 20px;
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -242,7 +242,7 @@
   .tile-row.carousel {
     position: relative;
     display: block;
-    height: clamp(240px, 36vw, 340px);
+    height: clamp(180px, 46vh, 296px);
     padding: 0;
     overflow: visible;
   }
@@ -269,7 +269,7 @@
 
   .tile-row.carousel .tile-slot {
     position: absolute;
-    top: 56%;
+    top: 58%;
     left: 50%;
     transform-origin: center center;
   }
@@ -277,7 +277,7 @@
   /* Floating pill label above selected tile */
   .tile-label {
     position: absolute;
-    bottom: calc(100% + clamp(14px, 2vh, 22px));
+    bottom: calc(100% + clamp(12px, 1.8vh, 18px));
     left: 50%;
     transform: translate(-50%, 8px) scale(0.92);
     opacity: 0;
@@ -306,8 +306,8 @@
   /* Pillowy frosted glass tile */
   .tile-card {
     position: relative;
-    width: clamp(118px, 16.5vw, 198px);
-    height: clamp(118px, 16.5vw, 198px);
+    width: clamp(104px, min(15.2vw, 25vh), 182px);
+    height: clamp(104px, min(15.2vw, 25vh), 182px);
     border-radius: clamp(24px, 3vw, 38px);
     display: flex;
     align-items: center;
@@ -928,6 +928,130 @@
     }
   }
 
+  /* Touch swipe cursor & smooth drag */
+  .tile-row {
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  .tile-row.dragging {
+    cursor: grabbing;
+  }
+  .tile-row.dragging .tile-slot {
+    transition: none !important;
+  }
+
+  /* Bottom hints hidden by default (toggleable in Settings) */
+  .hint-bar {
+    display: none;
+  }
+  body.show-hints .hint-bar {
+    display: flex;
+  }
+
+  /* Folder badge indicator on folder tiles */
+  .folder-pip {
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    z-index: 3;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(24, 18, 38, 0.72);
+    border: 1px solid rgba(228, 216, 245, 0.34);
+    color: var(--pearl);
+    font-size: 10.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Dreamy Folder Overlay */
+  #folder-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(14, 10, 24, 0.62);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+  #folder-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .folder-sheet {
+    width: 100%;
+    max-width: 720px;
+    max-height: 82vh;
+    overflow-y: auto;
+    border-radius: 28px;
+    background: linear-gradient(155deg, rgba(48, 38, 72, 0.92), rgba(26, 20, 40, 0.96));
+    border: 1.5px solid rgba(228, 216, 245, 0.28);
+    box-shadow: 0 28px 72px rgba(8, 5, 16, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    padding: clamp(18px, 3vw, 28px);
+    transform: translateY(18px) scale(0.95);
+    transition: transform 0.34s cubic-bezier(0.34, 1.48, 0.64, 1);
+  }
+  #folder-overlay.open .folder-sheet {
+    transform: translateY(0) scale(1);
+  }
+  .folder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .folder-app-card {
+    appearance: none;
+    border: 1px solid rgba(228, 216, 245, 0.18);
+    background: rgba(228, 216, 245, 0.08);
+    border-radius: 18px;
+    padding: 14px 10px;
+    color: var(--pearl);
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, border-color 0.2s ease;
+  }
+  .folder-app-card:hover, .folder-app-card:focus {
+    background: rgba(185, 162, 232, 0.22);
+    border-color: rgba(228, 216, 245, 0.55);
+    transform: translateY(-3px) scale(1.03);
+    outline: none;
+  }
+  .folder-app-monogram {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    background: linear-gradient(145deg, rgba(196, 174, 240, 0.42), rgba(92, 72, 134, 0.62));
+    border: 1px solid rgba(228, 216, 245, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--pearl);
+  }
+  .folder-app-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+
   /* Native Android App Mapping Styles */
   .map-row {
     display: flex;
@@ -1023,6 +1147,10 @@
     background: rgba(185, 162, 232, 0.2);
     border-color: rgba(228, 216, 245, 0.36);
     outline: none;
+  }
+  .app-item.in-folder {
+    background: rgba(174, 227, 214, 0.14);
+    border-color: rgba(174, 227, 214, 0.38);
   }
   .app-item-pkg {
     font-size: 11px;
@@ -1165,6 +1293,13 @@
           </div>
           <button class="switch" id="motion-toggle" role="switch" aria-checked="false" aria-label="Reduce Motion"></button>
         </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Show Control Hints</div>
+            <div class="setting-desc">Display subtle key/button guide at bottom edge</div>
+          </div>
+          <button class="switch" id="hints-toggle" role="switch" aria-checked="false" aria-label="Show Control Hints"></button>
+        </div>
       </div>
 
       <!-- Audio & Ambience -->
@@ -1187,6 +1322,23 @@
             <span class="vol-pct" id="volume-pct">72%</span>
           </div>
         </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Background Music</div>
+            <div class="setting-desc">Warm rainy-evening Rhodes &amp; music-box loop</div>
+          </div>
+          <button class="switch on" id="bgm-toggle" role="switch" aria-checked="true" aria-label="Background Music"></button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Music Volume</div>
+            <div class="setting-desc">Soft ambient level behind sound effects</div>
+          </div>
+          <div class="slider-wrap">
+            <input type="range" id="bgm-volume-slider" min="0" max="100" value="35" aria-label="Music Volume" />
+            <span class="vol-pct" id="bgm-volume-pct">35%</span>
+          </div>
+        </div>
       </div>
 
       <!-- Soundboard & WAV Export -->
@@ -1196,6 +1348,23 @@
           <button class="cozy-btn primary" id="download-all-wav-btn">Download All (.wav)</button>
         </div>
         <div class="sound-grid" id="soundboard-grid"></div>
+      </div>
+
+      <!-- Folders Manager -->
+      <div class="modal-section" id="folders-section">
+        <p class="section-label">Folders</p>
+        <div id="folders-list"></div>
+        <form class="add-game-form" id="add-folder-form" style="margin-top:10px;">
+          <input type="text" class="text-input" id="new-folder-name" placeholder="Folder name (e.g. Cozy Indie)" maxlength="20" required />
+          <select class="select-input" id="new-folder-style" aria-label="Folder Theme">
+            <option value="periwinkle">Lavender-Periwinkle</option>
+            <option value="lavender">Lavender Dream</option>
+            <option value="peach">Warm Peach</option>
+            <option value="mint">Sage Mint</option>
+            <option value="plum">Deep Plum</option>
+          </select>
+          <button type="submit" class="cozy-btn primary">+ Add Folder</button>
+        </form>
       </div>
 
       <!-- Installed App Mapping (Android Native) -->
@@ -1229,12 +1398,27 @@
     </div>
   </div>
 
-    <!-- App Picker Modal -->
+    <!-- Folder Overlay -->
+  <div id="folder-overlay" role="dialog" aria-modal="true" aria-label="Folder">
+    <div class="folder-sheet">
+      <div class="modal-header" style="margin-bottom:10px;">
+        <h2 class="modal-title" id="folder-overlay-title">Android</h2>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="cozy-btn" id="folder-manage-btn">+ Apps</button>
+          <button type="button" class="cozy-btn" id="close-folder-btn">Close (B)</button>
+        </div>
+      </div>
+      <div class="setting-desc" id="folder-overlay-sub" style="margin-bottom:8px;">Installed Android games detected automatically</div>
+      <div class="folder-grid" id="folder-grid"></div>
+    </div>
+  </div>
+
+  <!-- App Picker Modal (supports single-assign OR multi-toggle for folders) -->
   <div id="app-picker-modal" role="dialog" aria-modal="true" aria-label="Assign Android App">
     <div class="modal-sheet" style="max-width:520px;">
       <div class="modal-header">
         <h2 class="modal-title" id="picker-title">Assign App</h2>
-        <button type="button" class="cozy-btn" id="close-picker-btn">Cancel</button>
+        <button type="button" class="cozy-btn" id="close-picker-btn">Done</button>
       </div>
       <input type="text" class="text-input" id="picker-search" placeholder="Search installed apps…" style="width:100%;" />
       <div class="app-list" id="picker-app-list"></div>
@@ -2590,34 +2774,251 @@
 
 
   /* =========================================================
-     9. WISTERIA NATIVE ANDROID BRIDGE (RP6 LAUNCHER)
+     9. WISTERIA v1.1 — SWIPE, COZY BGM, FOLDERS & NATIVE BRIDGE
   ========================================================= */
+  ART.androidFolder = `
+    <svg class="tile-art" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Subtle soft folder tab backing -->
+      <path d="M22 34C22 27.3726 27.3726 22 34 22H49L56 30H86C92.6274 30 98 35.3726 98 42V86C98 92.6274 92.6274 98 86 98H34C27.3726 98 22 92.6274 22 86V34Z"
+        fill="rgba(228,216,245,0.16)" stroke="rgba(244,238,251,0.52)" stroke-width="2.4"/>
+      <!-- Minimal cream-lilac Android mascot head -->
+      <path d="M46 47L41 39" stroke="#F4EEFB" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M74 47L79 39" stroke="#F4EEFB" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M36 72C36 56.5 46.7 46 60 46C73.3 46 84 56.5 84 72V78C84 81.3 81.3 84 78 84H42C38.7 84 36 81.3 36 78V72Z" fill="#F2EBF9"/>
+      <circle cx="50.5" cy="64" r="3.4" fill="#3D3156"/>
+      <circle cx="69.5" cy="64" r="3.4" fill="#3D3156"/>
+      <path d="M52 75C55.5 77.5 64.5 77.5 68 75" stroke="#8F7CB5" stroke-width="2.4" stroke-linecap="round" opacity="0.6"/>
+    </svg>
+  `;
+  ART.folder = (color) => `
+    <svg class="tile-art" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M20 34C20 27.3726 25.3726 22 32 22H48L56 32H88C94.6274 32 100 37.3726 100 44V86C100 92.6274 94.6274 98 88 98H32C25.3726 98 20 92.6274 20 86V34Z"
+        fill="rgba(244,238,251,0.18)" stroke="${color}" stroke-width="3"/>
+      <rect x="36" y="48" width="19" height="19" rx="5" fill="${color}" opacity="0.88"/>
+      <rect x="65" y="48" width="19" height="19" rx="5" fill="${color}" opacity="0.62"/>
+      <rect x="36" y="72" width="19" height="14" rx="4.5" fill="${color}" opacity="0.52"/>
+      <rect x="65" y="72" width="19" height="14" rx="4.5" fill="${color}" opacity="0.78"/>
+    </svg>
+  `;
+
+  CUSTOM_THEMES.periwinkle = {
+    bg: 'linear-gradient(155deg, rgba(162,158,224,0.72), rgba(74,66,122,0.84))',
+    glow: [176, 170, 232],
+    glyph: '#F2EBF9'
+  };
+
+  // Extra state for v1.1
+  state.showHints = false;
+  state.bgmOn = true;
+  state.bgmVolume = 0.35;
+
   const hasNative = !!(window.WisteriaNative && typeof window.WisteriaNative.getInstalledApps === 'function');
   const AUTO_MATCH_HINTS = {
     switch: ['peanuts', 'citron', 'eden', 'sudachi', 'yuzu', 'ryujinx', 'switch'],
     t6: ['requiem', 't6', 'bo2', 'plutonium', 'call of duty', 'black ops'],
     petit: ['petit', 'planet', 'hoyo']
   };
+  const KNOWN_GAME_HINTS = [
+    'hoyoverse', 'mihoyo', 'genshin', 'starrail', 'zenless', 'wuthering', 'kurogame',
+    'minecraft', 'mojang', 'stardew', 'terraria', 'roblox', 'activision', 'codm', 't6',
+    'requiem', 'epicgames', 'supercell', 'riotgames', 'innersloth', 'balatro', 'deadcells',
+    'hades', 'hollowknight', 'celeste', 'slaythespire', 'vampire', 'sega', 'capcom',
+    'square_enix', 'bandainamco', 'konami', 'devsisters', 'garena', 'pubg'
+  ];
 
   let installedApps = [];
-  let tileMappings = {}; // { tileId: { packageName, appName, extraUri } }
-  let pickerTargetTileId = null;
+  let tileMappings = {};
+  let folders = [
+    { id: 'folder_android', name: 'Android', theme: 'periwinkle', builtin: true, autoGames: true, apps: [] }
+  ];
+  let openFolderId = null;
+  let pickerMode = 'tile'; // 'tile' | 'folder'
+  let pickerTargetId = null;
+
+  // Cozy BGM Player (tries bundled wisteria_bgm.wav, smoothly falls back to generative Web Audio chords)
+  const BGM = {
+    el: null,
+    started: false,
+    synthTimer: null,
+    chordStep: 0,
+
+    startIfAllowed() {
+      if (this.started || !state.bgmOn) return;
+      this.started = true;
+      const targetVol = state.muted ? 0 : state.bgmVolume * state.volume;
+      try {
+        const audio = new Audio('sounds/wisteria_bgm.wav');
+        audio.loop = true;
+        audio.preload = 'auto';
+        audio.volume = targetVol;
+        this.el = audio;
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            this.el = null;
+            this.startSynthLoop();
+          });
+        }
+      } catch (_) {
+        this.startSynthLoop();
+      }
+    },
+
+    startSynthLoop() {
+      if (this.synthTimer) return;
+      const chords = [
+        [174.61, 220.00, 261.63, 329.63], // Fmaj7
+        [146.83, 174.61, 220.00, 261.63], // Dm7
+        [116.54, 146.83, 174.61, 220.00], // Bbmaj7
+        [130.81, 164.81, 233.08, 293.66]  // C9
+      ];
+      const playChord = () => {
+        if (!state.bgmOn || state.muted) return;
+        const ctx = AudioEngine.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = chords[this.chordStep % chords.length];
+        this.chordStep++;
+        const level = Math.max(0.001, state.bgmVolume * 0.08);
+        notes.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          const lp = ctx.createBiquadFilter();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.04);
+          lp.type = 'lowpass';
+          lp.frequency.value = 920;
+          g.gain.setValueAtTime(0.0001, now + idx * 0.04);
+          g.gain.linearRampToValueAtTime(level, now + idx * 0.04 + 0.35);
+          g.gain.exponentialRampToValueAtTime(0.0005, now + 3.8);
+          osc.connect(lp);
+          lp.connect(g);
+          g.connect(AudioEngine.masterGain);
+          osc.start(now + idx * 0.04);
+          osc.stop(now + 3.9);
+        });
+      };
+      playChord();
+      this.synthTimer = setInterval(playChord, 3850);
+    },
+
+    updateVolume() {
+      const targetVol = (state.muted || !state.bgmOn) ? 0 : Math.min(1, state.bgmVolume * state.volume);
+      if (this.el) {
+        this.el.volume = targetVol;
+        if (state.bgmOn && this.el.paused && this.started) {
+          this.el.play().catch(() => {});
+        }
+      } else if (state.bgmOn && this.started && !this.synthTimer) {
+        this.startSynthLoop();
+      }
+    },
+
+    setEnabled(on) {
+      state.bgmOn = on;
+      if (on) {
+        if (!this.started) this.startIfAllowed();
+        else this.updateVolume();
+      } else {
+        if (this.el) this.el.volume = 0;
+      }
+    }
+  };
+
+  // Unlock audio + BGM gently on first pointer/key gesture
+  const unlockOnce = () => {
+    AudioEngine.ensure();
+    BGM.startIfAllowed();
+    window.removeEventListener('pointerdown', unlockOnce);
+    window.removeEventListener('keydown', unlockOnce);
+  };
+  window.addEventListener('pointerdown', unlockOnce, { passive: true });
+  window.addEventListener('keydown', unlockOnce, { passive: true });
+
+  // Override rebuildTiles so Folders sit cohesively on the main row
+  rebuildTiles = function() {
+    const settingsTile = BASE_TILES[3];
+    const customMapped = state.customTiles.map(ct => {
+      const th = CUSTOM_THEMES[ct.theme] || CUSTOM_THEMES.lavender;
+      return {
+        id: ct.id,
+        title: ct.title,
+        subtitle: ct.subtitle || 'Custom Entry',
+        cardBg: th.bg,
+        glow: th.glow,
+        svg: ART.custom(th.glyph),
+        action: 'launch',
+        custom: true
+      };
+    });
+    const folderTiles = folders.map(f => {
+      const th = CUSTOM_THEMES[f.theme] || CUSTOM_THEMES.periwinkle;
+      const count = getFolderApps(f).length;
+      return {
+        id: f.id,
+        title: f.name,
+        subtitle: f.autoGames ? `Android Games (${count})` : `Folder (${count})`,
+        cardBg: th.bg,
+        glow: th.glow,
+        svg: f.builtin ? ART.androidFolder : ART.folder(th.glyph),
+        action: 'folder',
+        folderCount: count
+      };
+    });
+    state.tiles = [BASE_TILES[0], BASE_TILES[1], BASE_TILES[2], ...customMapped, ...folderTiles, settingsTile];
+    if (state.selectedIndex >= state.tiles.length) {
+      state.selectedIndex = state.tiles.length - 1;
+    }
+  };
+
+  function getFolderApps(folder) {
+    const byPkg = new Map(installedApps.map(a => [a.packageName, a]));
+    const resultPkgs = new Set(Array.isArray(folder.apps) ? folder.apps : []);
+    if (folder.autoGames) {
+      installedApps.forEach(a => {
+        if (isDetectedGame(a)) resultPkgs.add(a.packageName);
+      });
+    }
+    const items = [];
+    resultPkgs.forEach(pkg => {
+      const app = byPkg.get(pkg);
+      if (app) items.push(app);
+    });
+    items.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+    return items;
+  }
+
+  function isDetectedGame(app) {
+    if (app.isGame === true) return true;
+    const hay = ((app.name || '') + ' ' + (app.packageName || '')).toLowerCase();
+    return KNOWN_GAME_HINTS.some(h => hay.includes(h));
+  }
 
   function loadNativeState() {
-    if (!hasNative) return;
+    let raw = '';
+    if (hasNative && typeof window.WisteriaNative.loadPrefs === 'function') {
+      try { raw = window.WisteriaNative.loadPrefs() || ''; } catch (_) {}
+    }
+    if (!raw) {
+      try { raw = localStorage.getItem('wisteria_prefs_v1') || ''; } catch (_) {}
+    }
+    if (!raw) return;
     try {
-      const raw = window.WisteriaNative.loadPrefs();
-      if (raw) {
-        const saved = JSON.parse(raw);
-        if (saved.layout === 'row' || saved.layout === 'carousel') state.layout = saved.layout;
-        if (typeof saved.volume === 'number') state.volume = Math.max(0, Math.min(1, saved.volume));
-        if (typeof saved.reduceMotion === 'boolean') state.reduceMotion = saved.reduceMotion;
-        if (typeof saved.muted === 'boolean') state.muted = saved.muted;
-        if (typeof saved.rainOn === 'boolean') state.rainOn = saved.rainOn;
-        if (saved.tileMappings && typeof saved.tileMappings === 'object') tileMappings = saved.tileMappings;
-        if (Array.isArray(saved.customTiles)) {
-          state.customTiles = saved.customTiles.slice(0, 12);
-          rebuildTiles();
+      const saved = JSON.parse(raw);
+      if (saved.layout === 'row' || saved.layout === 'carousel') state.layout = saved.layout;
+      if (typeof saved.volume === 'number') state.volume = Math.max(0, Math.min(1, saved.volume));
+      if (typeof saved.bgmVolume === 'number') state.bgmVolume = Math.max(0, Math.min(1, saved.bgmVolume));
+      if (typeof saved.bgmOn === 'boolean') state.bgmOn = saved.bgmOn;
+      if (typeof saved.showHints === 'boolean') state.showHints = saved.showHints;
+      if (typeof saved.reduceMotion === 'boolean') state.reduceMotion = saved.reduceMotion;
+      if (typeof saved.muted === 'boolean') state.muted = saved.muted;
+      if (typeof saved.rainOn === 'boolean') state.rainOn = saved.rainOn;
+      if (saved.tileMappings && typeof saved.tileMappings === 'object') tileMappings = saved.tileMappings;
+      if (Array.isArray(saved.customTiles)) state.customTiles = saved.customTiles.slice(0, 12);
+      if (Array.isArray(saved.folders) && saved.folders.length > 0) {
+        folders = saved.folders;
+        if (!folders.some(f => f.id === 'folder_android')) {
+          folders.unshift({ id: 'folder_android', name: 'Android', theme: 'periwinkle', builtin: true, autoGames: true, apps: [] });
         }
       }
     } catch (_) {}
@@ -2627,11 +3028,15 @@
     const payload = JSON.stringify({
       layout: state.layout,
       volume: state.volume,
+      bgmVolume: state.bgmVolume,
+      bgmOn: state.bgmOn,
+      showHints: state.showHints,
       reduceMotion: state.reduceMotion,
       muted: state.muted,
       rainOn: state.rainOn,
       customTiles: state.customTiles,
-      tileMappings
+      tileMappings,
+      folders
     });
     if (hasNative && typeof window.WisteriaNative.savePrefs === 'function') {
       try { window.WisteriaNative.savePrefs(payload); } catch (_) {}
@@ -2642,10 +3047,12 @@
   function refreshInstalledApps(autoMatch = true) {
     if (!hasNative) {
       installedApps = [
-        { name: 'Peanuts Native (Preview)', packageName: 'org.peanuts.emulator' },
-        { name: 'T6 Requiem (Preview)', packageName: 'com.t6.requiem' },
-        { name: 'Petit Planet (Preview)', packageName: 'com.hoyoverse.petitplanet' },
-        { name: 'RetroArch (Preview)', packageName: 'com.retroarch' }
+        { name: 'Peanuts Native', packageName: 'org.peanuts.emulator', isGame: true },
+        { name: 'T6 Requiem', packageName: 'com.t6.requiem', isGame: true },
+        { name: 'Petit Planet', packageName: 'com.hoyoverse.petitplanet', isGame: true },
+        { name: 'Stardew Valley', packageName: 'com.chucklefish.stardewvalley', isGame: true },
+        { name: 'Minecraft', packageName: 'com.mojang.minecraftpe', isGame: true },
+        { name: 'RetroArch', packageName: 'com.retroarch', isGame: false }
       ];
       return;
     }
@@ -2655,7 +3062,6 @@
     } catch (_) {
       installedApps = [];
     }
-
     if (autoMatch && installedApps.length > 0) {
       let changed = false;
       Object.entries(AUTO_MATCH_HINTS).forEach(([tileId, keywords]) => {
@@ -2690,12 +3096,260 @@
     } catch (_) {}
   }
 
+  // Smooth Touch/Pointer Swipe + Snap-Lock Physics
+  let dragActive = false;
+  let dragMoved = false;
+  let dragStartX = 0;
+  let dragLastX = 0;
+  let dragLastT = 0;
+  let dragDx = 0;
+  let dragVelocity = 0;
+
+  tileRowEl.addEventListener('pointerdown', (e) => {
+    if (state.settingsOpen || state.launching || openFolderId) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragActive = true;
+    dragMoved = false;
+    dragStartX = e.clientX;
+    dragLastX = e.clientX;
+    dragLastT = performance.now();
+    dragDx = 0;
+    dragVelocity = 0;
+    tileRowEl.classList.add('dragging');
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!dragActive) return;
+    const now = performance.now();
+    const dt = Math.max(8, now - dragLastT);
+    dragDx = e.clientX - dragStartX;
+    dragVelocity = (e.clientX - dragLastX) / dt; // px/ms
+    dragLastX = e.clientX;
+    dragLastT = now;
+    if (Math.abs(dragDx) > 8) dragMoved = true;
+
+    if (dragMoved) {
+      if (state.layout === 'carousel') {
+        const slots = tileRowEl.querySelectorAll('.tile-slot');
+        const total = slots.length;
+        const isSmall = window.innerWidth < 640;
+        const step = isSmall ? 128 : Math.min(235, window.innerWidth * 0.21);
+        slots.forEach((el, idx) => {
+          let off = idx - state.selectedIndex;
+          if (off > total / 2) off -= total;
+          if (off < -total / 2) off += total;
+          const abs = Math.abs(off + dragDx / step);
+          const scale = Math.max(0.6, 1.12 - abs * 0.28);
+          const opacity = Math.max(0, 1 - abs * 0.28);
+          const yShift = -12 + Math.min(34, abs * 18);
+          el.style.transform = `translate(-50%, -50%) translate(${off * step + dragDx * 0.88}px, ${yShift}px) scale(${scale})`;
+          el.style.opacity = String(opacity);
+        });
+      } else {
+        tileRowEl.style.transform = `translateX(${dragDx * 0.45}px)`;
+      }
+    }
+  });
+
+  const endDrag = () => {
+    if (!dragActive) return;
+    dragActive = false;
+    tileRowEl.classList.remove('dragging');
+    tileRowEl.style.transform = '';
+
+    if (dragMoved) {
+      const threshold = 44;
+      if (dragDx < -threshold || dragVelocity < -0.35) {
+        selectTile(state.selectedIndex + 1, true);
+      } else if (dragDx > threshold || dragVelocity > 0.35) {
+        selectTile(state.selectedIndex - 1, true);
+      } else if (state.layout === 'carousel') {
+        applyCarouselTransforms();
+      }
+      // Block trailing click event after drag
+      setTimeout(() => { dragMoved = false; }, 120);
+    } else if (state.layout === 'carousel') {
+      applyCarouselTransforms();
+    }
+  };
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  // Guard click activation if it was actually a swipe drag
+  const _origRenderTiles = renderTiles;
+  renderTiles = function() {
+    _origRenderTiles();
+    // Add subtle folder count pill on folder tiles
+    const slots = tileRowEl.querySelectorAll('.tile-slot');
+    slots.forEach((slot, idx) => {
+      const tile = state.tiles[idx];
+      if (tile && tile.action === 'folder') {
+        const card = slot.querySelector('.tile-card');
+        if (card && !card.querySelector('.folder-pip')) {
+          const pip = document.createElement('span');
+          pip.className = 'folder-pip';
+          pip.textContent = String(tile.folderCount || 0);
+          card.appendChild(pip);
+        }
+      }
+    });
+  };
+
+  // Prevent accidental click right after swipe
+  tileRowEl.addEventListener('click', (e) => {
+    if (dragMoved) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
+
+  // Folder Overlay logic
+  const folderOverlay = document.getElementById('folder-overlay');
+  const folderGridEl = document.getElementById('folder-grid');
+
+  function openFolder(folderId) {
+    const f = folders.find(x => x.id === folderId);
+    if (!f) return;
+    openFolderId = folderId;
+    const apps = getFolderApps(f);
+    document.getElementById('folder-overlay-title').textContent = f.name;
+    document.getElementById('folder-overlay-sub').textContent = f.autoGames
+      ? `${apps.length} installed Android game${apps.length === 1 ? '' : 's'} detected (+ custom pins)`
+      : `${apps.length} app${apps.length === 1 ? '' : 's'} in this folder`;
+    folderGridEl.innerHTML = '';
+    if (apps.length === 0) {
+      folderGridEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:26px;">No apps in this folder yet. Tap <strong>+ Apps</strong> to add any installed app!</div>';
+    } else {
+      apps.forEach(app => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'folder-app-card';
+        const initial = (app.name || '?').trim().charAt(0).toUpperCase();
+        btn.innerHTML = `
+          <span class="folder-app-monogram">${escapeHtml(initial)}</span>
+          <span class="folder-app-name">${escapeHtml(app.name)}</span>
+        `;
+        btn.addEventListener('click', () => {
+          AudioEngine.play('launch');
+          launchDirectPackage(app.name, app.packageName, '');
+        });
+        folderGridEl.appendChild(btn);
+      });
+    }
+    folderOverlay.classList.add('open');
+    AudioEngine.play('confirm');
+  }
+
+  function closeFolder() {
+    if (!openFolderId) return;
+    openFolderId = null;
+    folderOverlay.classList.remove('open');
+    AudioEngine.play('back');
+  }
+
+  document.getElementById('close-folder-btn').addEventListener('click', closeFolder);
+  document.getElementById('folder-manage-btn').addEventListener('click', () => {
+    if (openFolderId) openAppPicker('folder', openFolderId);
+  });
+  folderOverlay.addEventListener('click', (e) => {
+    if (e.target === folderOverlay) closeFolder();
+  });
+
+  function launchDirectPackage(title, pkg, extraUri) {
+    state.launching = true;
+    document.getElementById('launch-icon-wrap').innerHTML = ART.custom('#F4EEFB');
+    document.getElementById('launch-icon-wrap').style.background = CUSTOM_THEMES.periwinkle.bg;
+    document.getElementById('launch-title').textContent = title;
+    document.getElementById('launch-sub').textContent = `Opening ${title}…`;
+    launchOverlay.classList.add('active');
+    if (hasNative && pkg) {
+      setTimeout(() => {
+        try {
+          const res = JSON.parse(window.WisteriaNative.launchApp(pkg, extraUri || '') || '{}');
+          if (!res.ok) showToast(res.message || 'Could not launch app');
+        } catch (_) {
+          showToast('Launch failed');
+        }
+        setTimeout(() => {
+          state.launching = false;
+          launchOverlay.classList.remove('active');
+        }, 650);
+      }, 600);
+    } else {
+      setTimeout(() => {
+        showToast(`Preview: would launch ${title}`);
+        state.launching = false;
+        launchOverlay.classList.remove('active');
+      }, 1000);
+    }
+  }
+
+  // Folders Manager inside Settings
+  function renderFoldersManager() {
+    const el = document.getElementById('folders-list');
+    if (!el) return;
+    el.innerHTML = '';
+    folders.forEach(f => {
+      const count = getFolderApps(f).length;
+      const row = document.createElement('div');
+      row.className = 'map-row';
+      row.innerHTML = `
+        <div class="map-info">
+          <div class="setting-name">${escapeHtml(f.name)}</div>
+          <span class="map-badge">${f.autoGames ? 'Auto-games + ' : ''}${count} app${count === 1 ? '' : 's'}</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="cozy-btn" data-folder-apps="${f.id}">Manage Apps</button>
+          ${f.builtin ? '' : `<button type="button" class="cozy-btn" data-folder-del="${f.id}" aria-label="Delete ${escapeHtml(f.name)}">×</button>`}
+        </div>
+      `;
+      el.appendChild(row);
+    });
+  }
+
+  document.getElementById('folders-list').addEventListener('click', (e) => {
+    const mg = e.target.closest('[data-folder-apps]');
+    const del = e.target.closest('[data-folder-del]');
+    if (mg) openAppPicker('folder', mg.dataset.folderApps);
+    else if (del) {
+      folders = folders.filter(x => x.id !== del.dataset.folderDel);
+      rebuildTiles();
+      renderTiles();
+      renderFoldersManager();
+      persistAllState();
+      AudioEngine.play('back');
+    }
+  });
+
+  document.getElementById('add-folder-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nameEl = document.getElementById('new-folder-name');
+    const styleEl = document.getElementById('new-folder-style');
+    const name = nameEl.value.trim();
+    if (!name) return;
+    folders.push({
+      id: 'folder_' + Date.now(),
+      name,
+      theme: styleEl.value,
+      builtin: false,
+      autoGames: false,
+      apps: []
+    });
+    nameEl.value = '';
+    rebuildTiles();
+    renderTiles();
+    renderFoldersManager();
+    persistAllState();
+    AudioEngine.play('confirm');
+    showToast(`Created folder: ${name}`);
+  });
+
+  // App Mapping list inside Settings
   function renderMappingList() {
     const listEl = document.getElementById('mapping-list');
     if (!listEl) return;
     listEl.innerHTML = '';
-    const launchable = state.tiles.filter(t => t.action === 'launch');
-    launchable.forEach(tile => {
+    state.tiles.filter(t => t.action === 'launch').forEach(tile => {
       const map = tileMappings[tile.id] || {};
       const row = document.createElement('div');
       row.className = 'map-row';
@@ -2716,24 +3370,30 @@
     });
   }
 
+  // Unified App Picker (single tile assign OR multi-toggle for folders)
   const pickerModal = document.getElementById('app-picker-modal');
   const pickerSearch = document.getElementById('picker-search');
   const pickerListEl = document.getElementById('picker-app-list');
 
-  function openAppPicker(tileId) {
-    pickerTargetTileId = tileId;
-    const tile = state.tiles.find(t => t.id === tileId);
-    document.getElementById('picker-title').textContent = `Assign App — ${tile ? tile.title : 'Tile'}`;
+  function openAppPicker(mode, targetId) {
+    pickerMode = mode;
+    pickerTargetId = targetId;
+    if (mode === 'folder') {
+      const f = folders.find(x => x.id === targetId);
+      document.getElementById('picker-title').textContent = `Apps in ${f ? f.name : 'Folder'}`;
+    } else {
+      const tile = state.tiles.find(t => t.id === targetId);
+      document.getElementById('picker-title').textContent = `Assign App — ${tile ? tile.title : 'Tile'}`;
+    }
     pickerSearch.value = '';
     renderPickerApps('');
     pickerModal.classList.add('open');
     AudioEngine.play('confirm');
-    setTimeout(() => pickerSearch.focus(), 60);
   }
 
   function closeAppPicker() {
     pickerModal.classList.remove('open');
-    pickerTargetTileId = null;
+    pickerTargetId = null;
     AudioEngine.play('back');
   }
 
@@ -2747,29 +3407,44 @@
       pickerListEl.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:18px;">No matching apps found.</div>';
       return;
     }
+    const targetFolder = pickerMode === 'folder' ? folders.find(x => x.id === pickerTargetId) : null;
     filtered.forEach(app => {
+      const inFolder = targetFolder ? (targetFolder.apps || []).includes(app.packageName) : false;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'app-item';
+      btn.className = 'app-item' + (inFolder ? ' in-folder' : '');
       btn.innerHTML = `
         <div>
-          <div style="font-weight:600;font-size:13.5px;">${escapeHtml(app.name)}</div>
+          <div style="font-weight:600;font-size:13.5px;">${escapeHtml(app.name)} ${app.isGame ? '<span style="color:#C7F2E8;font-size:10px;margin-left:4px;">GAME</span>' : ''}</div>
           <div class="app-item-pkg">${escapeHtml(app.packageName)}</div>
         </div>
-        <span style="color:var(--lilac);font-weight:700;font-size:12px;">Select</span>
+        <span style="color:${inFolder ? '#AEE3D6' : 'var(--lilac)'};font-weight:700;font-size:12px;">${pickerMode === 'folder' ? (inFolder ? '✓ Added' : '+ Add') : 'Select'}</span>
       `;
       btn.addEventListener('click', () => {
-        if (!pickerTargetTileId) return;
-        const prev = tileMappings[pickerTargetTileId] || {};
-        tileMappings[pickerTargetTileId] = {
-          packageName: app.packageName,
-          appName: app.name,
-          extraUri: prev.extraUri || ''
-        };
-        persistAllState();
-        renderMappingList();
-        closeAppPicker();
-        showToast(`Mapped to ${app.name}`);
+        if (pickerMode === 'folder' && targetFolder) {
+          targetFolder.apps = Array.isArray(targetFolder.apps) ? targetFolder.apps : [];
+          const idx = targetFolder.apps.indexOf(app.packageName);
+          if (idx >= 0) targetFolder.apps.splice(idx, 1);
+          else targetFolder.apps.push(app.packageName);
+          persistAllState();
+          rebuildTiles();
+          renderTiles();
+          renderFoldersManager();
+          if (openFolderId === targetFolder.id) openFolder(targetFolder.id);
+          renderPickerApps(pickerSearch.value);
+          AudioEngine.play('toggle');
+        } else if (pickerTargetId) {
+          const prev = tileMappings[pickerTargetId] || {};
+          tileMappings[pickerTargetId] = {
+            packageName: app.packageName,
+            appName: app.name,
+            extraUri: prev.extraUri || ''
+          };
+          persistAllState();
+          renderMappingList();
+          closeAppPicker();
+          showToast(`Mapped to ${app.name}`);
+        }
       });
       pickerListEl.appendChild(btn);
     });
@@ -2777,9 +3452,8 @@
 
   document.getElementById('mapping-list').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-assign]');
-    if (btn) openAppPicker(btn.dataset.assign);
+    if (btn) openAppPicker('tile', btn.dataset.assign);
   });
-
   document.getElementById('mapping-list').addEventListener('input', (e) => {
     const inp = e.target.closest('[data-uri-for]');
     if (!inp) return;
@@ -2788,14 +3462,15 @@
     tileMappings[tid] = { ...prev, extraUri: inp.value.trim() };
     persistAllState();
   });
-
   document.getElementById('rescan-apps-btn').addEventListener('click', () => {
     refreshInstalledApps(true);
+    rebuildTiles();
+    renderTiles();
+    renderFoldersManager();
     renderMappingList();
     AudioEngine.play('toggle');
     showToast(`Found ${installedApps.length} installed apps`);
   });
-
   document.getElementById('android-settings-btn').addEventListener('click', () => {
     AudioEngine.play('confirm');
     if (hasNative && typeof window.WisteriaNative.openSystemSettings === 'function') {
@@ -2804,14 +3479,59 @@
       showToast('Android Settings opens on the RP6 device');
     }
   });
-
   document.getElementById('close-picker-btn').addEventListener('click', closeAppPicker);
   pickerModal.addEventListener('click', (e) => {
     if (e.target === pickerModal) closeAppPicker();
   });
   pickerSearch.addEventListener('input', () => renderPickerApps(pickerSearch.value));
 
-  // Override savePrefs to sync with SharedPreferences
+  // New Settings toggles: Control Hints & BGM
+  const hintsToggle = document.getElementById('hints-toggle');
+  function applyHintsUI() {
+    document.body.classList.toggle('show-hints', state.showHints);
+    hintsToggle.classList.toggle('on', state.showHints);
+    hintsToggle.setAttribute('aria-checked', String(state.showHints));
+  }
+  hintsToggle.addEventListener('click', () => {
+    state.showHints = !state.showHints;
+    applyHintsUI();
+    persistAllState();
+    AudioEngine.play('toggle');
+  });
+
+  const bgmToggle = document.getElementById('bgm-toggle');
+  const bgmSlider = document.getElementById('bgm-volume-slider');
+  const bgmPct = document.getElementById('bgm-volume-pct');
+  function applyBgmUI() {
+    bgmToggle.classList.toggle('on', state.bgmOn);
+    bgmToggle.setAttribute('aria-checked', String(state.bgmOn));
+    bgmSlider.value = String(Math.round(state.bgmVolume * 100));
+    bgmPct.textContent = `${Math.round(state.bgmVolume * 100)}%`;
+  }
+  bgmToggle.addEventListener('click', () => {
+    BGM.setEnabled(!state.bgmOn);
+    applyBgmUI();
+    persistAllState();
+    AudioEngine.play('toggle');
+  });
+  bgmSlider.addEventListener('input', () => {
+    state.bgmVolume = Number(bgmSlider.value) / 100;
+    bgmPct.textContent = `${bgmSlider.value}%`;
+    BGM.updateVolume();
+    persistAllState();
+  });
+
+  // Sync mute & master volume with BGM too
+  const _origToggleMute = toggleMute;
+  toggleMute = function() {
+    _origToggleMute();
+    BGM.updateVolume();
+  };
+  document.getElementById('mute-btn').removeEventListener('click', _origToggleMute);
+  document.getElementById('mute-btn').addEventListener('click', toggleMute);
+  volSlider.addEventListener('input', () => BGM.updateVolume());
+
+  // Override savePrefs to persist everything to SharedPreferences
   const _origSavePrefs = savePrefs;
   savePrefs = function() {
     _origSavePrefs();
@@ -2821,41 +3541,47 @@
   // Native hardware key handler called from Kotlin MainActivity.dispatchKeyEvent
   window.wisteriaNativeKey = function(action) {
     AudioEngine.ensure();
+    BGM.startIfAllowed();
     if (action === 'left') {
-      if (!state.settingsOpen && !state.launching && !pickerModal.classList.contains('open')) {
+      if (!state.settingsOpen && !state.launching && !openFolderId && !pickerModal.classList.contains('open')) {
         selectTile(state.selectedIndex - 1, true);
       }
     } else if (action === 'right') {
-      if (!state.settingsOpen && !state.launching && !pickerModal.classList.contains('open')) {
+      if (!state.settingsOpen && !state.launching && !openFolderId && !pickerModal.classList.contains('open')) {
         selectTile(state.selectedIndex + 1, true);
       }
     } else if (action === 'confirm') {
-      if (!state.settingsOpen && !state.launching && !pickerModal.classList.contains('open')) {
+      if (!state.settingsOpen && !state.launching && !openFolderId && !pickerModal.classList.contains('open')) {
         activateSelected();
       }
     } else if (action === 'back') {
       if (pickerModal.classList.contains('open')) closeAppPicker();
+      else if (openFolderId) closeFolder();
       else if (state.launching) closeLaunch();
       else if (state.settingsOpen) closeSettings();
     } else if (action === 'layout') {
-      if (!state.launching && !pickerModal.classList.contains('open')) {
+      if (!state.launching && !openFolderId && !pickerModal.classList.contains('open')) {
         setLayout(state.layout === 'row' ? 'carousel' : 'row');
       }
     } else if (action === 'settings') {
-      if (!state.launching && !pickerModal.classList.contains('open')) {
+      if (!state.launching && !openFolderId && !pickerModal.classList.contains('open')) {
         if (state.settingsOpen) closeSettings(); else openSettings();
       }
     }
   };
-
   window.wisteriaUpdateStatus = updateDeviceStatus;
 
-  // Hook launch overlay to actually fire native Android app launch
+  // Hook activateSelected to support Folders & Native launches
   const _origActivate = activateSelected;
   activateSelected = function() {
     const tile = state.tiles[state.selectedIndex];
     if (!tile) return;
+    if (tile.action === 'folder') {
+      openFolder(tile.id);
+      return;
+    }
     if (tile.action === 'settings') {
+      renderFoldersManager();
       renderMappingList();
       _origActivate();
       return;
@@ -2867,9 +3593,7 @@
         if (!state.launching) return;
         try {
           const res = JSON.parse(window.WisteriaNative.launchApp(map.packageName, map.extraUri || '') || '{}');
-          if (!res.ok) {
-            showToast(res.message || 'Could not launch app');
-          }
+          if (!res.ok) showToast(res.message || 'Could not launch app');
         } catch (_) {
           showToast('Launch failed');
         }
@@ -2887,13 +3611,17 @@
     }
   };
 
-  // Initialize native bridge state on load
+  // Boot v1.1 state
   loadNativeState();
   refreshInstalledApps(true);
+  rebuildTiles();
   renderTiles();
   renderCustomChips();
+  renderFoldersManager();
   renderMappingList();
   applyMotionUI();
+  applyHintsUI();
+  applyBgmUI();
   updateDeviceStatus();
   setInterval(updateDeviceStatus, 15000);
   if (state.rainOn) {

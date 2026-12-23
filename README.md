@@ -1,33 +1,16 @@
-# Wisteria Launcher (Retroid Pocket 6)
+# Wisteria Launcher v1.1 (Retroid Pocket 6)
 
 A cozy, lavender-dusk standalone Android Home launcher built specifically for the **Retroid Pocket 6** (16:9, 1080p, 120Hz OLED).
 
-## What's Inside
-- **Hardware-accelerated 120Hz WebView** (`MainActivity.kt`) locked to `sensorLandscape` with sticky immersive fullscreen.
-- **Real Home Launcher** (`CATEGORY_HOME`, `CATEGORY_DEFAULT`, `LAUNCHER`) with `QUERY_ALL_PACKAGES` to see all installed Android apps & emulators.
-- **Native Bridge (`WisteriaNative`)**:
-  - Live RP6 battery %, charging bolt, and system clock.
-  - Persistent `SharedPreferences` storage for layouts, volume, rain ambience, custom games, and app mappings (survives reboots).
-  - Auto-matching hints + in-app **Assign App** picker inside Settings (zero manual package-name hunting!).
-  - Optional ROM / deep-link URI field per tile (with graceful fallback to launching the app directly).
-  - Full Gamepad / D-pad / A-B / L-R forwarding directly into Wisteria.
-- **Cozy Sound Pack** synthesized via Web Audio API **plus** baked-in 16-bit stereo `.wav` files in `app/src/main/assets/sounds/`.
+## What's New in v1.1
+- **Ultra-clean home screen:** Bottom control hints bar is now hidden by default (toggle back on anytime inside **Settings → Show Control Hints**).
+- **Smooth touch swipe + snap-lock:** Drag horizontally across tiles in either **Horizontal Row** or **Compact Carousel** mode with velocity/distance snapping and gentle kalimba feedback.
+- **Cozy background music loop (`wisteria_bgm.wav`):** Warm rainy-evening Fmaj7 / Dm7 / Bbmaj7 / C9 Rhodes & music-box loop with dedicated **Background Music** toggle and **Music Volume** slider in Settings.
+- **Custom Folders + `Android` games folder:** Auto-detects installed Android games (`isGame` via `CATEGORY_GAME` / `FLAG_IS_GAME` + game hints) into a matching lavender-periwinkle **Android** folder tile. Create your own custom folders and add/remove apps inside Settings.
+- **Balanced spacing:** Extra vertical breathing room above the floating tile label pill on both 20:9 phones and 16:9 RP6 OLED displays.
+- **Verified GitHub Actions workflow:** Uses direct `sdkmanager` + Gradle `8.9`, uploading `Wisteria-debug`.
 
-## Option A — Build the APK with Zero Android Studio (GitHub Actions)
-1. Create a new empty repository on [GitHub](https://github.com/new) (e.g. `WisteriaLauncher`).
-2. Extract `WisteriaLauncher-Android.zip` and upload all files inside (including the hidden `.github/workflows/build-apk.yml` folder) to your repository.
-3. Open the **Actions** tab → click **Build Wisteria Debug APK** (or click **Run workflow**).
-4. Once it finishes (~2 minutes), download **`Wisteria-debug-apk`** from the **Artifacts** section, unzip it, and install `Wisteria-debug.apk` on your RP6!
-
-## Option B — Build Locally with Android Studio
-1. Open the extracted `WisteriaLauncher` folder in Android Studio.
-2. Let Gradle sync, then choose **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
-3. Install `app/build/outputs/apk/debug/app-debug.apk` onto your RP6 via ADB or file manager.
-
-## Setting Up on Your Retroid Pocket 6
-1. Install `Wisteria-debug.apk` and open **Wisteria**.
-2. Tap the **Settings** tile → **App Mapping (RP6)** → tap **Assign App** for:
-   - **Nintendo Switch** (e.g. Peanuts Native)
-   - **T6 Requiem** (Black Ops II Android Port)
-   - **Petit Planet**
-3. To make Wisteria your default Home screen: open **Android Settings** (button inside Wisteria Settings) → **Apps → Default apps → Home app → Wisteria**.
+## Quick Update in Your GitHub Repo
+1. Extract `WisteriaLauncher-Android-v1.1.zip`.
+2. Replace the updated files in your GitHub repo (especially `app/src/main/assets/`, `app/src/main/kotlin/com/sam/wisteria/MainActivity.kt`, `app/build.gradle.kts`, and `.github/workflows/build-apk.yml`).
+3. Commit/push to `main` — GitHub Actions will build **`Wisteria-debug`** automatically (~2 min).
