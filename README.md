@@ -1,17 +1,14 @@
-# Wisteria Launcher v1.3 — Vinland Cozy Edition (Retroid Pocket 6)
+# Wisteria Launcher v1.4 — Vinland Illustrated Edition (Retroid Pocket 6)
 
-A serene, golden-hour Nordic / Vinland Saga-inspired standalone Android Home launcher with clean Nintendo Switch-like polish, tuned for the **Retroid Pocket 6** (16:9, 1080p, 120Hz OLED).
-
-## What's New in v1.3
-- **Default Theme: Vinland Saga Cozy** — warm golden wheat/barley fields, swaying stalks, misty fjord peaks, drifting clouds & wind motes, plus a built-in **Theme Switcher** (**Vinland Cozy**, **Classic Wisteria**, **Nordic Dusk**).
-- **New Nordic-Acoustic BGM (`wisteria_bgm.wav`)** — gentle Dmaj9 / Bm7 / Gmaj7 / A6add9 harp & soft flute loop (~58 BPM).
-- **Enlarged Cocoon-Sized Top Status Pill** — clearly readable on the 1080p RP6 with `R1` badge, Wi-Fi icon, **battery %** (+ charging bolt), **clock**, and smooth expand/collapse quick bar.
-- **Two-Column Cocoon-Inspired Settings Overlay** — Appearance, Audio, Library & Layout, Controls & System with full D-pad/stick + A/B + touch support.
-- **Bonus Polish** — Custom Wallpaper picker, Tile Reorder (◀ / ▶) & Favorite Star Pin, last-played timestamps, quick Screen Dimmer slider inside the volume popover, and smoother 120Hz GPU-composited animations.
-- **Preserved from v1.2** — Hidden brand/subtitle/hints by default, pop-out Volume Slider, Custom Global & Per-Tile/Folder Hover Song crossfade, auto-detected **Android** games folder + custom folders, and verified `.github/workflows/build-apk.yml`.
+## What's New in v1.4
+- **Illustrated Nordic & Manga-Panel Default Theme:** Bundles all 6 custom watercolor & sepia-ink assets inside `app/src/main/assets/art/` (`vinland_bg.jpg`, `icon_switch.jpg`, `icon_t6.jpg`, `icon_petit.jpg`, `icon_android.jpg`, `icon_settings.jpg`) with warm parchment/brass chrome.
+- **Rotating Vinland Saga Quotes:** Subtle italic-serif quote badge at the bottom (toggleable via **Settings → Appearance → Show Quotes**, default ON).
+- **Controller Fix #1 — Left Stick + Full D-Pad:** Added `onGenericMotionEvent` (`AXIS_X`/`AXIS_Y`/`AXIS_HAT_X`/`AXIS_HAT_Y`) in `MainActivity.kt` plus WebView Gamepad API polling for smooth 4-way navigation across home tiles, folders, and Settings tabs.
+- **Controller Fix #2 — `R1` Top Bar Match:** Pressing **R1** now opens/toggles the Quick Status Bar (matching its badge); **L1** switches Carousel/Row layout.
+- **Controller Fix #3 — Disabled L3 / R3 Launch:** Thumbstick clicks (`KEYCODE_BUTTON_THUMBL` / `KEYCODE_BUTTON_THUMBR`) are swallowed so they never accidentally launch apps. Only **A** confirms/launches.
+- **Louder, Warmer BGM:** Normalized `wisteria_bgm.wav` up to -1.7 dBFS and raised the default BGM mix (`68%`).
 
 ## Mobile-Friendly Codespace Update (`u.sh`)
-Upload `WisteriaLauncher-Android-v1.3.zip` to your repo root, then run:
 ```sh
-unzip -o WisteriaLauncher-Android-v1.3.zip -d /tmp/w13 && sh /tmp/w13/WisteriaLauncher/u.sh
+unzip -o *.zip -d /tmp/w14 && sh /tmp/w14/WisteriaLauncher/u.sh
 ```

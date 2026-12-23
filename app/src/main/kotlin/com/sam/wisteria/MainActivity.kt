@@ -16,6 +16,8 @@ import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.Display
 import android.view.KeyEvent
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -47,6 +49,8 @@ class MainActivity : AppCompatActivity() {
     private val wallpaperPrefsKey = "custom_wallpaper_json"
     private val localHost = "wisteria.local"
     private var pendingAudioTargetId: String? = null
+    private var lastMotionNavTime: Long = 0L
+    private var lastMotionDir: String? = null
 
     private val audioDir: File
         get() = File(filesDir, "custom_audio").apply { if (!exists()) mkdirs() }
@@ -369,6 +373,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // Explicitly swallow L3 / R3 so thumbstick clicks never trigger app launches
+        if (event.keyCode == KeyEvent.KEYCODE_BUTTON_THUMBL ||
+            event.keyCode == KeyEvent.KEYCODE_BUTTON_THUMBR
+        ) {
+            return true
+        }
+
         if (event.action == KeyEvent.ACTION_DOWN) {
             val mappedAction = when (event.keyCode) {
                 KeyEvent.KEYCODE_DPAD_LEFT -> "left"
@@ -377,7 +388,8 @@ class MainActivity : AppCompatActivity() {
                 KeyEvent.KEYCODE_DPAD_DOWN -> "down"
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_DPAD_CENTER -> "confirm"
                 KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK -> "back"
-                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1 -> "layout"
+                KeyEvent.KEYCODE_BUTTON_R1 -> "topbar"
+                KeyEvent.KEYCODE_BUTTON_L1 -> "layout"
                 KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_SELECT,
                 KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_MENU -> "topbar"
                 else -> null
@@ -392,6 +404,45 @@ class MainActivity : AppCompatActivity() {
         }
         if (event.keyCode == KeyEvent.KEYCODE_BACK) return true
         return super.dispatchKeyEvent(event)
+    }
+
+    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        if ((event.source and InputDevice.SOURCE_JOYSTICK) != 0 &&
+            event.action == MotionEvent.ACTION_MOVE
+        ) {
+            val deadzone = 0.45f
+            val axisX = event.getAxisValue(MotionEvent.AXIS_X)
+            val axisY = event.getAxisValue(MotionEvent.AXIS_Y)
+            val hatX = event.getAxisValue(MotionEvent.AXIS_HAT_X)
+            val hatY = event.getAxisValue(MotionEvent.AXIS_HAT_Y)
+
+            val x = if (kotlin.math.abs(hatX) > kotlin.math.abs(axisX)) hatX else axisX
+            val y = if (kotlin.math.abs(hatY) > kotlin.math.abs(axisY)) hatY else axisY
+
+            val dir = when {
+                kotlin.math.abs(x) >= deadzone && kotlin.math.abs(x) >= kotlin.math.abs(y) ->
+                    if (x < 0) "left" else "right"
+                kotlin.math.abs(y) >= deadzone ->
+                    if (y < 0) "up" else "down"
+                else -> null
+            }
+
+            val now = android.os.SystemClock.uptimeMillis()
+            if (dir == null) {
+                lastMotionDir = null
+            } else if (dir != lastMotionDir || now - lastMotionNavTime >= 210L) {
+                lastMotionDir = dir
+                lastMotionNavTime = now
+                if (::webView.isInitialized) {
+                    webView.evaluateJavascript(
+                        "if(window.wisteriaNativeKey) window.wisteriaNativeKey('$dir');",
+                        null
+                    )
+                }
+                return true
+            }
+        }
+        return super.onGenericMotionEvent(event)
     }
 
     override fun onDestroy() {

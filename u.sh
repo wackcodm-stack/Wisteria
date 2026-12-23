@@ -1,15 +1,14 @@
 #!/bin/sh
 set -e
 
-echo "Applying Wisteria v1.3 update..."
+echo "Applying Wisteria v1.4 update..."
 
-# Copy updated files safely without wiping protected Gradle/GitHub directories
-if [ -d "/tmp/w13/WisteriaLauncher" ]; then
-  SRC="/tmp/w13/WisteriaLauncher"
+if [ -d "/tmp/w14/WisteriaLauncher" ]; then
+  SRC="/tmp/w14/WisteriaLauncher"
 elif [ -d "./WisteriaLauncher" ]; then
   SRC="./WisteriaLauncher"
 else
-  echo "ERROR: Extract WisteriaLauncher-Android-v1.3.zip first."
+  echo "ERROR: Extract WisteriaLauncher-Android-v1.4.zip first."
   exit 1
 fi
 
@@ -20,9 +19,14 @@ for f in app/build.gradle.kts app/proguard-rules.pro app/src/main/AndroidManifes
   fi
 done
 
+if [ -d "$SRC/app/src/main/assets/art" ]; then
+  mkdir -p app/src/main/assets/art
+  cp -r "$SRC/app/src/main/assets/art/." app/src/main/assets/art/
+fi
+
 chmod +x u.sh 2>/dev/null || true
 rm -f ./*.zip 2>/dev/null || true
 git add -A
-git commit -m "v1.3" || echo "No new changes to commit."
+git commit -m "v1.4" || echo "No new changes to commit."
 git push
 echo "Done! Check GitHub Actions for Wisteria-debug APK."

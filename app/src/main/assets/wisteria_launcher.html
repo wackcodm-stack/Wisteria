@@ -1099,11 +1099,97 @@
     .rail-btn { white-space: nowrap; padding: 8px 12px; font-size: 12.5px; }
     .theme-grid { grid-template-columns: 1fr; }
   }
+
+  /* === Wisteria v1.4 — Illustrated Manga & Nordic Parchment Polish === */
+  #vinland-art-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-image: url('art/vinland_bg.jpg');
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    will-change: transform, opacity;
+  }
+  body[data-theme="vinland"]:not(.has-custom-wp) #vinland-art-bg {
+    opacity: 1;
+  }
+  body[data-theme="vinland"]:not(.has-custom-wp) #bg-canvas {
+    opacity: 0.22; /* gentle drifting wind motes over painterly art! */
+  }
+  body[data-theme="vinland"] #ambient-glow {
+    background:
+      radial-gradient(ellipse 60% 52% at 50% 54%, rgba(230, 194, 122, 0.14) 0%, transparent 72%),
+      radial-gradient(ellipse 98% 90% at 50% 50%, transparent 56%, rgba(28, 22, 16, 0.34) 100%);
+  }
+  body[data-theme="vinland"] .pull-tab,
+  body[data-theme="vinland"] .status-pill {
+    background: rgba(34, 42, 48, 0.78);
+    border: 1.5px solid rgba(230, 194, 122, 0.56);
+    color: #F6EFE2;
+    box-shadow: 0 8px 26px rgba(18, 16, 12, 0.46), inset 0 1px 0 rgba(246, 239, 226, 0.24);
+  }
+  body[data-theme="vinland"] .tile-label {
+    background: #F5ECDA;
+    color: #262019;
+    border: 1.5px solid #9B7B49;
+    box-shadow: 0 8px 24px rgba(18, 14, 10, 0.38);
+  }
+  body[data-theme="vinland"] .tile-card {
+    border: 2px solid rgba(230, 194, 122, 0.48);
+    background-color: #233342;
+  }
+  body[data-theme="vinland"] .tile-slot.selected .tile-card {
+    border: 3px solid #F6E6BF;
+    box-shadow:
+      0 0 0 3px rgba(155, 123, 73, 0.55),
+      0 0 30px 4px rgba(230, 194, 122, 0.48),
+      0 18px 40px rgba(14, 12, 8, 0.55);
+  }
+  .tile-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    position: relative;
+    z-index: 2;
+  }
+  /* Subtle Vinland Saga rotating quote badge */
+  #quote-badge {
+    position: fixed;
+    bottom: clamp(14px, 3vh, 28px);
+    left: 50%;
+    transform: translate3d(-50%, 0, 0);
+    z-index: 8;
+    max-width: min(82vw, 620px);
+    padding: 6px 18px;
+    border-radius: 999px;
+    background: rgba(34, 28, 22, 0.58);
+    border: 1px solid rgba(230, 194, 122, 0.34);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #F6EFE2;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-size: clamp(12px, 1.35vw, 15px);
+    letter-spacing: 0.015em;
+    text-align: center;
+    text-shadow: 0 1px 6px rgba(12, 10, 8, 0.6);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.65s ease;
+  }
+  body.show-quotes #quote-badge.visible {
+    opacity: 0.92;
+  }
 </style>
 </head>
 <body data-theme="vinland">
 <div id="app">
   <div id="custom-wp-layer"></div>
+  <div id="vinland-art-bg"></div>
   <canvas id="bg-canvas"></canvas>
   <div id="ambient-glow"></div>
   <div id="dim-overlay"></div>
@@ -1296,6 +1382,10 @@
               <button type="button" class="switch on" id="autohide-toggle"></button>
             </div>
             <div class="setting-row">
+              <div><div class="setting-name">Show Quotes</div><div class="setting-desc">Soft rotating Vinland Saga quotes at bottom</div></div>
+              <button type="button" class="switch on" id="quotes-toggle"></button>
+            </div>
+            <div class="setting-row">
               <div><div class="setting-name">Show Brand Mark</div><div class="setting-desc">Display Wisteria mark top-left</div></div>
               <button type="button" class="switch" id="brand-toggle"></button>
             </div>
@@ -1332,8 +1422,8 @@
             <div class="setting-row">
               <div><div class="setting-name">Music Volume</div><div class="setting-desc">Balance behind UI SFX</div></div>
               <div class="lib-actions">
-                <input type="range" id="bgm-volume-slider" min="0" max="100" value="38" />
-                <span class="pop-pct" id="bgm-volume-pct">38%</span>
+                <input type="range" id="bgm-volume-slider" min="0" max="100" value="68" />
+                <span class="pop-pct" id="bgm-volume-pct">68%</span>
               </div>
             </div>
             <div class="setting-row">
@@ -1422,8 +1512,8 @@
               <button type="button" class="cozy-btn primary compact" id="android-settings-btn">Open</button>
             </div>
             <div class="setting-row">
-              <div><div class="setting-name">Version</div><div class="setting-desc">Wisteria v1.3 — Vinland Cozy Edition (RP6 120Hz)</div></div>
-              <span class="badge">v1.3</span>
+              <div><div class="setting-name">Version</div><div class="setting-desc">Wisteria v1.4 — Vinland Illustrated Edition (RP6 120Hz)</div></div>
+              <span class="badge">v1.4</span>
             </div>
           </div>
           <div class="card-group">
@@ -1432,8 +1522,10 @@
               <strong>D-Pad / Left Stick:</strong> Navigate tiles &amp; Settings categories<br/>
               <strong>A / Enter:</strong> Launch tile or open folder<br/>
               <strong>B / Back:</strong> Close overlay or cancel launch<br/>
-              <strong>L1 / R1:</strong> Switch Carousel / Row layout<br/>
-              <strong>Start / Select / Y:</strong> Toggle Quick Status Bar
+              <strong>R1:</strong> Open / Toggle Quick Status Bar<br/>
+              <strong>L1:</strong> Switch Carousel / Row layout<br/>
+              <strong>Start / Select / Y:</strong> Toggle Quick Status Bar<br/>
+              <span style="opacity:0.7;">(L3 / R3 thumbstick clicks are disabled)</span>
             </div>
           </div>
         </section>
@@ -1468,6 +1560,7 @@
     </div>
   </div>
 
+  <div id="quote-badge" aria-live="polite"></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 
@@ -1524,7 +1617,7 @@
     muted: false,
     volume: 0.72,
     bgmOn: true,
-    bgmVolume: 0.38,
+    bgmVolume: 0.68,
     rainOn: false,
     dimLevel: 0,
     reduceMotion: false,
@@ -1786,7 +1879,7 @@
           const o = ctx.createOscillator(), g = ctx.createGain();
           o.type = 'sine'; o.frequency.setValueAtTime(f, now + i * 0.05);
           g.gain.setValueAtTime(0.0001, now + i * 0.05);
-          g.gain.linearRampToValueAtTime(state.bgmVolume * 0.06, now + i * 0.05 + 0.35);
+          g.gain.linearRampToValueAtTime(state.bgmVolume * 0.14, now + i * 0.05 + 0.35);
           g.gain.exponentialRampToValueAtTime(0.0005, now + 4.0);
           o.connect(g); g.connect(AudioEngine.masterGain);
           o.start(now + i * 0.05); o.stop(now + 4.1);
@@ -2771,6 +2864,154 @@
   updateStatus();
   setInterval(updateStatus, 12000);
   if (state.autoHideTopBar) setTopBarExpanded(false); else setTopBarExpanded(true);
+
+  /* ===== WISTERIA v1.4 — ART ICONS, QUOTES, GAMEPAD STICK POLLER ===== */
+  state.showQuotes = true;
+  const ART_IMG = {
+    switch: 'art/icon_switch.jpg',
+    t6: 'art/icon_t6.jpg',
+    petit: 'art/icon_petit.jpg',
+    folder_android: 'art/icon_android.jpg',
+    settings: 'art/icon_settings.jpg'
+  };
+  const VINLAND_QUOTES = [
+    '“I have no enemies.”',
+    '“A true warrior needs no sword.”',
+    '“Somewhere not here, there is a place called Vinland.”',
+    '“You have no enemies. No one in the world is your enemy.”',
+    '“Empty yourself and look at the world.”'
+  ];
+
+  // Use rich illustrated art icons on Vinland Cozy theme, crisp vector SVGs on other themes
+  const _origRenderTilesV14 = renderTiles;
+  renderTiles = function() {
+    _origRenderTilesV14();
+    if (state.theme !== 'vinland') return;
+    tileRowEl.querySelectorAll('.tile-slot').forEach((slot, idx) => {
+      const tile = state.tiles[idx];
+      if (!tile) return;
+      const src = ART_IMG[tile.id];
+      if (!src) return;
+      const card = slot.querySelector('.tile-card');
+      const svg = card ? card.querySelector('.tile-art') : null;
+      if (card && svg) {
+        const img = document.createElement('img');
+        img.className = 'tile-img';
+        img.src = src;
+        img.alt = tile.title;
+        svg.replaceWith(img);
+      }
+    });
+  };
+
+  // Sync custom wallpaper class so live Vinland art backdrop hides cleanly when custom wallpaper is active
+  const _origApplyWp = applyWallpaperUI;
+  applyWallpaperUI = function() {
+    _origApplyWp();
+    document.body.classList.toggle('has-custom-wp', !!(customWallpaper && customWallpaper.url));
+  };
+
+  // Rotating Vinland Saga Quote Badge
+  const quoteEl = document.getElementById('quote-badge');
+  let quoteIdx = 0;
+  function showNextQuote() {
+    if (!quoteEl || !state.showQuotes) return;
+    quoteEl.classList.remove('visible');
+    setTimeout(() => {
+      quoteEl.textContent = VINLAND_QUOTES[quoteIdx % VINLAND_QUOTES.length];
+      quoteIdx++;
+      if (state.showQuotes) quoteEl.classList.add('visible');
+    }, 600);
+  }
+  bindSwitch('quotes-toggle', 'showQuotes', (v) => {
+    document.body.classList.toggle('show-quotes', v);
+    if (v) showNextQuote();
+    else if (quoteEl) quoteEl.classList.remove('visible');
+  });
+
+  // Load showQuotes from saved prefs
+  try {
+    let raw = '';
+    if (hasNative && window.WisteriaNative.loadPrefs) raw = window.WisteriaNative.loadPrefs() || '';
+    if (!raw) raw = localStorage.getItem('wisteria_prefs_v1') || '';
+    if (raw) {
+      const sv = JSON.parse(raw);
+      if (typeof sv.showQuotes === 'boolean') state.showQuotes = sv.showQuotes;
+    }
+  } catch (_) {}
+  document.body.classList.toggle('show-quotes', state.showQuotes);
+  document.getElementById('quotes-toggle').classList.toggle('on', state.showQuotes);
+  if (state.showQuotes) {
+    quoteEl.textContent = VINLAND_QUOTES[0];
+    quoteIdx = 1;
+    quoteEl.classList.add('visible');
+  }
+  setInterval(showNextQuote, 9500);
+
+  // Persist showQuotes alongside other state
+  const _origSaveStateV14 = saveState;
+  saveState = function() {
+    const payload = JSON.stringify({
+      theme: state.theme, layout: state.layout, volume: state.volume,
+      bgmVolume: state.bgmVolume, bgmOn: state.bgmOn, rainOn: state.rainOn,
+      dimLevel: state.dimLevel, reduceMotion: state.reduceMotion, muted: state.muted,
+      autoHideTopBar: state.autoHideTopBar, showBrand: state.showBrand,
+      showSubtitle: state.showSubtitle, showHints: state.showHints,
+      showQuotes: state.showQuotes, customTiles: state.customTiles,
+      tileOrder: state.tileOrder, favorites: state.favorites,
+      lastPlayed: state.lastPlayed, tileMappings, folders
+    });
+    if (hasNative && window.WisteriaNative.savePrefs) {
+      try { window.WisteriaNative.savePrefs(payload); } catch (_) {}
+    }
+    try { localStorage.setItem('wisteria_prefs_v1', payload); } catch (_) {}
+  };
+
+  // WebView HTML5 Gamepad API poller (Left Stick + D-Pad only; L3/R3 buttons 10/11 explicitly ignored!)
+  let gpLastDir = null, gpLastTime = 0, gpPrevBtns = {};
+  function pollGamepadV14() {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    const pad = pads && Array.from(pads).find(Boolean);
+    if (pad) {
+      const ax = pad.axes[0] || 0, ay = pad.axes[1] || 0;
+      const dLeft = pad.buttons[14] && pad.buttons[14].pressed;
+      const dRight = pad.buttons[15] && pad.buttons[15].pressed;
+      const dUp = pad.buttons[12] && pad.buttons[12].pressed;
+      const dDown = pad.buttons[13] && pad.buttons[13].pressed;
+      let dir = null;
+      if (dLeft || ax < -0.45) dir = 'left';
+      else if (dRight || ax > 0.45) dir = 'right';
+      else if (dUp || ay < -0.45) dir = 'up';
+      else if (dDown || ay > 0.45) dir = 'down';
+
+      const now = performance.now();
+      if (!dir) gpLastDir = null;
+      else if (dir !== gpLastDir || now - gpLastTime >= 210) {
+        gpLastDir = dir; gpLastTime = now;
+        window.wisteriaNativeKey(dir);
+      }
+
+      const justPressed = (i) => {
+        const cur = !!(pad.buttons[i] && pad.buttons[i].pressed);
+        const was = !!gpPrevBtns[i];
+        gpPrevBtns[i] = cur;
+        return cur && !was;
+      };
+      if (justPressed(0)) window.wisteriaNativeKey('confirm'); // A only
+      if (justPressed(1)) window.wisteriaNativeKey('back');    // B
+      if (justPressed(5)) window.wisteriaNativeKey('topbar');  // R1 -> Quick Bar
+      if (justPressed(4)) window.wisteriaNativeKey('layout');  // L1 -> Layout
+      if (justPressed(9) || justPressed(8) || justPressed(3)) window.wisteriaNativeKey('topbar'); // Start/Select/Y
+      // Note: buttons 10 (L3) & 11 (R3) are deliberately ignored!
+    }
+    requestAnimationFrame(pollGamepadV14);
+  }
+  requestAnimationFrame(pollGamepadV14);
+
+  // Re-render tiles once so illustrated art swaps in immediately on boot
+  applyWallpaperUI();
+  renderTiles();
+
   initScene();
   requestAnimationFrame(frame);
 })();
