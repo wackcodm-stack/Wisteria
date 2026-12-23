@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Wisteria — Vinland Cozy Launcher</title>
+<title>shire:3 — Cozy Handheld Launcher</title>
 <style>
   :root {
     --font-ui: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Quicksand', 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -1184,6 +1184,147 @@
   body.show-quotes #quote-badge.visible {
     opacity: 0.92;
   }
+
+  /* === shire:3 v1.5 === */
+  #startup-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: radial-gradient(ellipse 80% 70% at 50% 45%, #3B4F5C 0%, #24313C 55%, #171F26 100%);
+    color: #F6EFE2;
+    cursor: pointer;
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #startup-splash.hide {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .splash-emblem {
+    width: 78px;
+    height: 78px;
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
+    animation: splashPop 0.9s cubic-bezier(0.22, 1.4, 0.36, 1) 0.12s forwards;
+  }
+  .splash-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(34px, 5.2vw, 52px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #F6EFE2;
+    text-shadow: 0 4px 24px rgba(230, 194, 122, 0.45);
+    opacity: 0;
+    transform: translateY(8px);
+    animation: splashPop 0.85s ease 0.34s forwards;
+  }
+  .splash-sub {
+    font-size: 12.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(230, 194, 122, 0.82);
+    opacity: 0;
+    animation: splashFade 0.8s ease 0.72s forwards;
+  }
+  @keyframes splashPop { to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes splashFade { to { opacity: 1; } }
+
+  /* Centered Glassy Vertical Carousel Menu (Start / Play) */
+  .start-menu-card {
+    position: relative;
+    width: min(90vw, 370px);
+    padding: 24px 18px 20px;
+    border-radius: 28px;
+    background: rgba(28, 36, 44, 0.82);
+    border: 1.5px solid rgba(230, 194, 122, 0.52);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 30px 80px rgba(8, 10, 14, 0.72), inset 0 1px 0 rgba(255, 248, 232, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transform: scale(0.94);
+    transition: transform 0.28s cubic-bezier(0.34, 1.46, 0.64, 1);
+  }
+  .modal-backdrop.open .start-menu-card { transform: scale(1); }
+  .menu-doodle {
+    position: absolute;
+    top: -32px;
+    right: 22px;
+    width: 68px;
+    height: 44px;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 10px rgba(10, 12, 16, 0.5));
+  }
+  .menu-header {
+    text-align: center;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: #F6EFE2;
+    margin-bottom: 4px;
+    letter-spacing: 0.04em;
+  }
+  .start-menu-item {
+    appearance: none;
+    border: 1.5px solid transparent;
+    background: rgba(255, 255, 255, 0.05);
+    color: #F4EDE1;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 12px 16px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(0.34, 1.5, 0.64, 1), background 0.18s ease, border-color 0.18s ease;
+  }
+  .start-menu-item.active, .start-menu-item:hover {
+    background: rgba(230, 194, 122, 0.24);
+    border-color: #E6C27A;
+    transform: scale(1.03);
+  }
+  .folder-app-icon-img {
+    width: 56px;
+    height: 56px;
+    border-radius: 15px;
+    object-fit: cover;
+    display: block;
+    box-shadow: 0 4px 12px rgba(8, 12, 18, 0.4);
+  }
+  .folder-app-card { position: relative; }
+  .folder-app-edit-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(20,28,36,0.72);
+    color: #F4EDE1;
+    font-size: 11px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .close-app-card {
+    width: min(90vw, 400px);
+    padding: 26px 24px;
+    border-radius: 26px;
+    background: rgba(30, 38, 46, 0.94);
+    border: 1.5px solid rgba(230, 194, 122, 0.52);
+    text-align: center;
+    box-shadow: 0 28px 72px rgba(8, 10, 14, 0.72);
+  }
 </style>
 </head>
 <body data-theme="vinland">
@@ -1200,7 +1341,7 @@
         <path d="M20 6C15 14 14 23 20 34C26 23 25 14 20 6Z" fill="var(--accent)" opacity="0.92"/>
         <path d="M20 10V33" stroke="#233342" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
       </svg>
-      <span class="brand-title">Wisteria</span>
+      <span class="brand-title">shire:3</span>
     </div>
 
     <div class="top-controls-wrap">
@@ -1512,19 +1653,21 @@
               <button type="button" class="cozy-btn primary compact" id="android-settings-btn">Open</button>
             </div>
             <div class="setting-row">
-              <div><div class="setting-name">Version</div><div class="setting-desc">Wisteria v1.4 — Vinland Illustrated Edition (RP6 120Hz)</div></div>
-              <span class="badge">v1.4</span>
+              <div><div class="setting-name">Version</div><div class="setting-desc">shire:3 v1.5 — Vinland Illustrated Edition</div></div>
+              <span class="badge">v1.5</span>
             </div>
           </div>
           <div class="card-group">
             <div class="setting-name" style="margin-bottom:6px;">Controller Bindings</div>
             <div class="setting-desc" style="line-height:1.7;">
-              <strong>D-Pad / Left Stick:</strong> Navigate tiles &amp; Settings categories<br/>
+              <strong>D-Pad / Left Stick:</strong> Navigate tiles, menus &amp; Settings<br/>
               <strong>A / Enter:</strong> Launch tile or open folder<br/>
               <strong>B / Back:</strong> Close overlay or cancel launch<br/>
-              <strong>R1:</strong> Open / Toggle Quick Status Bar<br/>
+              <strong>Start / Play:</strong> Centered Quick Action Menu<br/>
+              <strong>R1 / Select:</strong> Open / Toggle Top Status Pill<br/>
+              <strong>Y:</strong> Tile / Folder Info &amp; Edit (Icon, Song, Rename)<br/>
+              <strong>X:</strong> Close Running App (Switch-style prompt)<br/>
               <strong>L1:</strong> Switch Carousel / Row layout<br/>
-              <strong>Start / Select / Y:</strong> Toggle Quick Status Bar<br/>
               <span style="opacity:0.7;">(L3 / R3 thumbstick clicks are disabled)</span>
             </div>
           </div>
@@ -1557,6 +1700,57 @@
       </div>
       <input type="text" class="text-input" id="picker-search" placeholder="Search installed apps…" style="width:100%;" />
       <div class="app-list" id="picker-app-list"></div>
+    </div>
+  </div>
+
+    <!-- Startup Splash (~2.2s, skippable) -->
+  <div id="startup-splash" role="presentation">
+    <svg class="splash-emblem" viewBox="0 0 80 80" fill="none">
+      <path d="M18 36L24 14L38 26H42L56 14L62 36C64 52 54 64 40 64C26 64 16 52 18 36Z" stroke="#E6C27A" stroke-width="3" fill="rgba(230,194,122,0.12)" stroke-linejoin="round"/>
+      <circle cx="31" cy="40" r="2.8" fill="#F6EFE2"/>
+      <circle cx="49" cy="40" r="2.8" fill="#F6EFE2"/>
+      <path d="M34 48Q37 52 40 48Q43 52 46 48" stroke="#E6C27A" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    </svg>
+    <div class="splash-title">shire:3</div>
+    <div class="splash-sub">a quiet place to play</div>
+  </div>
+
+  <!-- Centered Glassy Start / Play Quick Menu -->
+  <div class="modal-backdrop" id="start-menu-modal" role="dialog" aria-modal="true" aria-label="Quick Menu">
+    <div class="start-menu-card">
+      <svg class="menu-doodle" viewBox="0 0 80 50" fill="none">
+        <path d="M18 42C18 28 24 22 28 14L34 22H46L52 14C56 22 62 28 62 42" stroke="#E6C27A" stroke-width="2.6" fill="#23303B" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="33" cy="31" r="2.2" fill="#F6EFE2"/>
+        <circle cx="47" cy="31" r="2.2" fill="#F6EFE2"/>
+        <path d="M35 37Q37.5 40 40 37Q42.5 40 45 37" stroke="#E6C27A" stroke-width="2" stroke-linecap="round"/>
+        <path d="M8 38C12 34 15 32 18 33" stroke="#9BB89A" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <div class="menu-header">shire:3</div>
+      <div id="start-menu-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- Y Button: Tile / Folder Info & Edit Sheet -->
+  <div class="modal-backdrop" id="tile-info-modal" role="dialog" aria-modal="true" aria-label="Edit Item">
+    <div class="overlay-sheet" style="max-width:460px;">
+      <div class="pane-header">
+        <h2 class="pane-title" id="info-title">Edit Item</h2>
+        <button type="button" class="cozy-btn compact" id="close-info-btn">Done (B)</button>
+      </div>
+      <div class="card-group" id="info-body" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- X Button: Switch-Style Close Running App Prompt -->
+  <div class="modal-backdrop" id="close-app-modal" role="dialog" aria-modal="true" aria-label="Close Software">
+    <div class="close-app-card">
+      <h2 style="margin:0 0 8px;font-size:21px;color:#F6EFE2;">Close software?</h2>
+      <p id="close-app-name" style="margin:0 0 20px;color:var(--text-soft);font-size:14.5px;">No recent software running.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="cozy-btn" id="cancel-close-app-btn">Cancel (B)</button>
+        <button type="button" class="cozy-btn primary" id="confirm-close-app-btn">Close App</button>
+        <button type="button" class="cozy-btn" id="force-stop-info-btn">App Info</button>
+      </div>
     </div>
   </div>
 
@@ -3001,7 +3195,10 @@
       if (justPressed(1)) window.wisteriaNativeKey('back');    // B
       if (justPressed(5)) window.wisteriaNativeKey('topbar');  // R1 -> Quick Bar
       if (justPressed(4)) window.wisteriaNativeKey('layout');  // L1 -> Layout
-      if (justPressed(9) || justPressed(8) || justPressed(3)) window.wisteriaNativeKey('topbar'); // Start/Select/Y
+      if (justPressed(9)) window.wisteriaNativeKey('menu'); // Start -> centered menu
+      if (justPressed(8)) window.wisteriaNativeKey('topbar'); // Select -> top pill
+      if (justPressed(3)) window.wisteriaNativeKey('info'); // Y -> info & edit
+      if (justPressed(2)) window.wisteriaNativeKey('close_app'); // X -> close running app
       // Note: buttons 10 (L3) & 11 (R3) are deliberately ignored!
     }
     requestAnimationFrame(pollGamepadV14);
@@ -3010,6 +3207,402 @@
 
   // Re-render tiles once so illustrated art swaps in immediately on boot
   applyWallpaperUI();
+  renderTiles();
+
+
+  /* ===== SHIRE:3 v1.5 UPGRADES ===== */
+  let customIconMap = {}; // { targetId: { url, name, fileName } }
+  let customTitles = {};  // { tileId: "Renamed Label" }
+  let startMenuIdx = 0;
+  let infoTargetId = null;
+  let closeAppTarget = { packageName: '', name: '' };
+
+  const splashEl = document.getElementById('startup-splash');
+  const startMenuModal = document.getElementById('start-menu-modal');
+  const tileInfoModal = document.getElementById('tile-info-modal');
+  const closeAppModal = document.getElementById('close-app-modal');
+
+  // Dismissible ~2.2s animated startup splash
+  function hideSplash() {
+    if (!splashEl || splashEl.classList.contains('hide')) return;
+    splashEl.classList.add('hide');
+    setTimeout(() => splashEl.remove(), 700);
+  }
+  splashEl.addEventListener('click', hideSplash);
+  setTimeout(hideSplash, 2200);
+
+  // Convert Nintendo Switch into a Folder (keeps custom icon_switch.jpg!)
+  if (!folders.some(f => f.id === 'switch')) {
+    const switchFolder = {
+      id: 'switch',
+      name: 'Nintendo Switch',
+      theme: 'wheat',
+      builtin: true,
+      autoGames: false,
+      switchAuto: true,
+      apps: []
+    };
+    folders.unshift(switchFolder);
+  }
+  function autoPopulateSwitchFolder() {
+    const sf = folders.find(f => f.id === 'switch');
+    if (!sf || !Array.isArray(installedApps)) return;
+    const peanuts = installedApps.find(a => (a.name + ' ' + a.packageName).toLowerCase().includes('peanuts'));
+    if (peanuts) {
+      sf.apps = Array.isArray(sf.apps) ? sf.apps : [];
+      if (!sf.apps.includes(peanuts.packageName)) sf.apps.push(peanuts.packageName);
+    }
+  }
+  autoPopulateSwitchFolder();
+
+  // Override rebuildTiles so Switch renders as a folder tile while keeping custom Nordic art
+  const _origRebuildV15 = rebuildTiles;
+  rebuildTiles = function() {
+    _origRebuildV15();
+    const sf = folders.find(f => f.id === 'switch');
+    const idx = state.tiles.findIndex(t => t.id === 'switch');
+    if (sf && idx >= 0) {
+      const cnt = getFolderApps(sf).length;
+      state.tiles[idx] = {
+        ...state.tiles[idx],
+        title: customTitles['switch'] || sf.name || 'Nintendo Switch',
+        subtitle: `Switch Folder (${cnt})`,
+        action: 'folder',
+        folderCount: cnt
+      };
+    }
+    state.tiles.forEach(t => {
+      if (customTitles[t.id]) t.title = customTitles[t.id];
+    });
+  };
+  rebuildTiles();
+
+  // Custom Icon Loader & Callback
+  if (hasNative && window.WisteriaNative.getCustomIconMap) {
+    try { customIconMap = JSON.parse(window.WisteriaNative.getCustomIconMap() || '{}') || {}; } catch (_) {}
+  }
+  try {
+    const raw = (hasNative && window.WisteriaNative.loadPrefs) ? window.WisteriaNative.loadPrefs() : localStorage.getItem('wisteria_prefs_v1');
+    if (raw) {
+      const sv = JSON.parse(raw);
+      if (sv.customTitles && typeof sv.customTitles === 'object') customTitles = sv.customTitles;
+    }
+  } catch (_) {}
+
+  window.ShireIconPicked = function(targetId, url, name) {
+    customIconMap[targetId] = { url, name };
+    renderTiles();
+    if (openFolderId) openFolder(openFolderId);
+    if (infoTargetId === targetId) openTileInfo(targetId);
+    AudioEngine.play('confirm');
+    showToast(`Icon updated: ${name}`);
+  };
+
+  // Apply custom icon overrides cleanly on home row (preserving bundled Vinland art by default!)
+  const _origRenderTilesV15 = renderTiles;
+  renderTiles = function() {
+    _origRenderTilesV15();
+    tileRowEl.querySelectorAll('.tile-slot').forEach((slot, idx) => {
+      const tile = state.tiles[idx];
+      if (!tile) return;
+      const custom = customIconMap[tile.id];
+      if (custom && custom.url) {
+        const card = slot.querySelector('.tile-card');
+        const old = card ? card.querySelector('.tile-art, .tile-img') : null;
+        if (card && old) {
+          const img = document.createElement('img');
+          img.className = 'tile-img';
+          img.src = custom.url;
+          img.alt = tile.title;
+          old.replaceWith(img);
+        }
+      }
+    });
+  };
+
+  // Render NATIVE Android app icons inside folders ONLY (plus easy custom icon override button!)
+  const _origOpenFolderV15 = openFolder;
+  openFolder = function(folderId) {
+    const f = folders.find(x => x.id === folderId);
+    if (!f) return;
+    openFolderId = folderId;
+    const apps = getFolderApps(f);
+    document.getElementById('folder-overlay-title').textContent = customTitles[f.id] || f.name;
+    document.getElementById('folder-overlay-sub').textContent = f.autoGames
+      ? `${apps.length} Android games detected`
+      : `${apps.length} app${apps.length === 1 ? '' : 's'} — tap + Apps to add`;
+    const grid = document.getElementById('folder-grid');
+    grid.innerHTML = '';
+    if (!apps.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:26px;">Empty folder — tap <strong>+ Apps</strong> to add games or emulators.</div>';
+    } else {
+      apps.forEach(app => {
+        const b = document.createElement('div');
+        b.className = 'folder-app-card';
+        b.setAttribute('role', 'button');
+        b.tabIndex = 0;
+        const custom = customIconMap[app.packageName];
+        const iconUrl = (custom && custom.url)
+          ? custom.url
+          : (hasNative ? `https://wisteria.local/appicon/${encodeURIComponent(app.packageName)}` : '');
+        const initial = escapeHtml((app.name || '?').charAt(0).toUpperCase());
+        const iconHtml = iconUrl
+          ? `<img class="folder-app-icon-img" src="${iconUrl}" alt="${escapeHtml(app.name)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'folder-app-monogram',textContent:'${initial}'}))" />`
+          : `<span class="folder-app-monogram">${initial}</span>`;
+        b.innerHTML = `
+          <button type="button" class="folder-app-edit-btn" title="Change Icon">✎</button>
+          ${iconHtml}
+          <span style="font-size:12.5px;font-weight:700;">${escapeHtml(app.name)}</span>
+        `;
+        b.querySelector('.folder-app-edit-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (hasNative && window.WisteriaNative.pickIconFile) window.WisteriaNative.pickIconFile(app.packageName);
+          else showToast('Custom icon picker runs on Android / RP6');
+        });
+        b.addEventListener('click', () => {
+          AudioEngine.play('launch');
+          state.launching = true;
+          document.getElementById('launch-icon-wrap').innerHTML = iconUrl ? `<img class="tile-img" src="${iconUrl}" style="border-radius:26px;" />` : ART.custom('#F4EDE1');
+          document.getElementById('launch-title').textContent = app.name;
+          document.getElementById('launch-sub').textContent = `Opening ${app.name}…`;
+          launchOverlay.classList.add('active');
+          if (hasNative) {
+            setTimeout(() => {
+              try { window.WisteriaNative.launchApp(app.packageName, ''); } catch (_) {}
+              setTimeout(() => { state.launching = false; launchOverlay.classList.remove('active'); }, 600);
+            }, 500);
+          } else {
+            setTimeout(() => { state.launching = false; launchOverlay.classList.remove('active'); showToast(`Preview: ${app.name}`); }, 800);
+          }
+        });
+        grid.appendChild(b);
+      });
+    }
+    folderOverlay.classList.add('open');
+    AudioEngine.play('confirm');
+  };
+
+  // Centered Glassy Vertical Carousel Menu (Start / Play button)
+  const START_MENU_ITEMS = [
+    { id: 'apps', label: 'Apps', sub: 'Open Android Games folder', run: () => openFolder('folder_android') },
+    { id: 'new_folder', label: 'New Folder', sub: 'Create a custom folder', run: () => { openSettings(); switchTab('library'); } },
+    { id: 'sort', label: 'Sort Tiles', sub: 'Alphabetical order', run: () => {
+        const movable = state.tiles.filter(t => t.id !== 'settings').sort((a, b) => a.title.localeCompare(b.title));
+        state.tileOrder = [...movable.map(t => t.id), 'settings'];
+        rebuildTiles(); renderTiles(); saveState(); showToast('Sorted tiles A–Z');
+      }
+    },
+    { id: 'search', label: 'Search Apps', sub: 'Quick launch anything', run: () => openAppPicker('folder', 'folder_android') },
+    { id: 'themes', label: 'Manage Themes', sub: 'Vinland, Wisteria, Dusk', run: () => { openSettings(); switchTab('appearance'); } },
+    { id: 'edit_grid', label: 'Edit Grid / Reorder', sub: 'Customize layout & icons', run: () => { openSettings(); switchTab('library'); } },
+    { id: 'settings', label: 'Settings', sub: 'Full launcher options', run: () => openSettings() }
+  ];
+
+  function renderStartMenu() {
+    const list = document.getElementById('start-menu-list');
+    list.innerHTML = '';
+    START_MENU_ITEMS.forEach((item, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'start-menu-item' + (i === startMenuIdx ? ' active' : '');
+      btn.innerHTML = `<span>${item.label}</span><span style="font-size:11px;color:var(--text-muted);font-weight:600;">${item.sub}</span>`;
+      btn.addEventListener('pointerenter', () => { startMenuIdx = i; renderStartMenu(); });
+      btn.addEventListener('click', () => { closeStartMenu(); item.run(); });
+      list.appendChild(btn);
+    });
+  }
+  function openStartMenu() {
+    startMenuIdx = 0; renderStartMenu();
+    startMenuModal.classList.add('open'); AudioEngine.play('confirm');
+  }
+  function closeStartMenu() {
+    if (!startMenuModal.classList.contains('open')) return;
+    startMenuModal.classList.remove('open'); AudioEngine.play('back');
+  }
+  startMenuModal.addEventListener('click', (e) => { if (e.target === startMenuModal) closeStartMenu(); });
+
+  // Y Button: Tile / Folder Info & Edit Sheet
+  function openTileInfo(tileId) {
+    const tile = state.tiles.find(t => t.id === tileId);
+    if (!tile) return;
+    infoTargetId = tileId;
+    document.getElementById('info-title').textContent = tile.title;
+    const body = document.getElementById('info-body');
+    const isFav = state.favorites.includes(tileId);
+    const hasCustomIcon = !!(customIconMap[tileId] && customIconMap[tileId].url);
+    const hasSong = !!(customAudioMap[tileId] && customAudioMap[tileId].name);
+    const mapped = tileMappings[tileId];
+    body.innerHTML = `
+      <div class="form-row">
+        <input class="text-input" id="info-rename-input" value="${escapeHtml(tile.title)}" placeholder="Rename tile…" />
+        <button type="button" class="cozy-btn primary compact" id="info-rename-save">Save Name</button>
+      </div>
+      <div class="lib-actions">
+        <button type="button" class="cozy-btn" id="info-icon-btn">🖼 Custom Logo / Icon</button>
+        ${hasCustomIcon ? '<button type="button" class="cozy-btn" id="info-icon-clr">Reset Icon</button>' : ''}
+      </div>
+      <div class="lib-actions">
+        <button type="button" class="cozy-btn" id="info-song-btn">${hasSong ? '♪ Change Hover Song' : '♪ Set Hover Song'}</button>
+        <button type="button" class="cozy-btn" id="info-fav-btn">${isFav ? '★ Unpin Favorite' : '☆ Pin Favorite'}</button>
+      </div>
+      <div class="lib-actions">
+        <button type="button" class="cozy-btn" id="info-left-btn">◀ Move Left</button>
+        <button type="button" class="cozy-btn" id="info-right-btn">Move Right ▶</button>
+        ${mapped && mapped.packageName ? '<button type="button" class="cozy-btn" id="info-android-btn">App Info</button>' : ''}
+      </div>
+    `;
+    document.getElementById('info-rename-save').onclick = () => {
+      const val = document.getElementById('info-rename-input').value.trim();
+      if (!val) return;
+      customTitles[tileId] = val;
+      const f = folders.find(x => x.id === tileId); if (f) f.name = val;
+      rebuildTiles(); renderTiles(); saveState(); openTileInfo(tileId); showToast('Renamed!');
+    };
+    document.getElementById('info-icon-btn').onclick = () => {
+      if (hasNative && window.WisteriaNative.pickIconFile) window.WisteriaNative.pickIconFile(tileId);
+      else showToast('Custom icon picker runs on Android / RP6');
+    };
+    const clrBtn = document.getElementById('info-icon-clr');
+    if (clrBtn) clrBtn.onclick = () => {
+      delete customIconMap[tileId];
+      if (hasNative && window.WisteriaNative.clearCustomIcon) window.WisteriaNative.clearCustomIcon(tileId);
+      renderTiles(); openTileInfo(tileId); AudioEngine.play('back');
+    };
+    document.getElementById('info-song-btn').onclick = () => {
+      if (hasNative && window.WisteriaNative.pickAudioFile) window.WisteriaNative.pickAudioFile(tileId);
+      else showToast('Audio picker runs on Android / RP6');
+    };
+    document.getElementById('info-fav-btn').onclick = () => {
+      const i = state.favorites.indexOf(tileId);
+      if (i >= 0) state.favorites.splice(i, 1); else state.favorites.push(tileId);
+      renderTiles(); saveState(); openTileInfo(tileId); AudioEngine.play('toggle');
+    };
+    document.getElementById('info-left-btn').onclick = () => moveTileOrder(tileId, -1);
+    document.getElementById('info-right-btn').onclick = () => moveTileOrder(tileId, 1);
+    const aBtn = document.getElementById('info-android-btn');
+    if (aBtn) aBtn.onclick = () => {
+      if (hasNative && window.WisteriaNative.openAppInfo) window.WisteriaNative.openAppInfo(mapped.packageName);
+    };
+    tileInfoModal.classList.add('open'); AudioEngine.play('confirm');
+  }
+  function closeTileInfo() {
+    if (!tileInfoModal.classList.contains('open')) return;
+    tileInfoModal.classList.remove('open'); infoTargetId = null; AudioEngine.play('back');
+  }
+  document.getElementById('close-info-btn').addEventListener('click', closeTileInfo);
+  tileInfoModal.addEventListener('click', (e) => { if (e.target === tileInfoModal) closeTileInfo(); });
+
+  // X Button: Switch-style Close Running App prompt
+  function openCloseAppDialog() {
+    let pkg = '', name = '';
+    if (hasNative && window.WisteriaNative.getLastLaunchedApp) {
+      try {
+        const last = JSON.parse(window.WisteriaNative.getLastLaunchedApp() || '{}');
+        pkg = last.packageName || ''; name = last.name || '';
+      } catch (_) {}
+    }
+    closeAppTarget = { packageName: pkg, name };
+    document.getElementById('close-app-name').textContent = pkg
+      ? `Close ${name || pkg} running in the background?`
+      : 'No recently launched software detected.';
+    document.getElementById('confirm-close-app-btn').style.display = pkg ? 'inline-flex' : 'none';
+    document.getElementById('force-stop-info-btn').style.display = pkg ? 'inline-flex' : 'none';
+    closeAppModal.classList.add('open'); AudioEngine.play('confirm');
+  }
+  function closeCloseAppDialog() {
+    if (!closeAppModal.classList.contains('open')) return;
+    closeAppModal.classList.remove('open'); AudioEngine.play('back');
+  }
+  document.getElementById('cancel-close-app-btn').addEventListener('click', closeCloseAppDialog);
+  closeAppModal.addEventListener('click', (e) => { if (e.target === closeAppModal) closeCloseAppDialog(); });
+  document.getElementById('confirm-close-app-btn').addEventListener('click', () => {
+    if (hasNative && window.WisteriaNative.closeApp && closeAppTarget.packageName) {
+      try {
+        const r = JSON.parse(window.WisteriaNative.closeApp(closeAppTarget.packageName) || '{}');
+        showToast(r.ok ? `Closed ${closeAppTarget.name}` : (r.message || 'Use App Info to force stop'));
+      } catch (_) {}
+    }
+    closeCloseAppDialog();
+  });
+  document.getElementById('force-stop-info-btn').addEventListener('click', () => {
+    if (hasNative && window.WisteriaNative.openAppInfo && closeAppTarget.packageName) {
+      window.WisteriaNative.openAppInfo(closeAppTarget.packageName);
+    }
+    closeCloseAppDialog();
+  });
+
+  // Add Custom Icon button to Settings Library rows too
+  const _origRenderLibV15 = renderLibraryLists;
+  renderLibraryLists = function() {
+    _origRenderLibV15();
+    const mapList = document.getElementById('mapping-list');
+    if (!mapList) return;
+    const rows = state.tiles.filter(t => t.action !== 'settings');
+    mapList.querySelectorAll('.setting-row').forEach((row, i) => {
+      const tile = rows[i]; if (!tile) return;
+      const acts = row.querySelector('.lib-actions');
+      if (acts) {
+        const ib = document.createElement('button');
+        ib.type = 'button'; ib.className = 'cozy-btn compact'; ib.textContent = '🖼 Icon';
+        ib.addEventListener('click', () => {
+          if (hasNative && window.WisteriaNative.pickIconFile) window.WisteriaNative.pickIconFile(tile.id);
+          else showToast('Custom icon picker runs on Android / RP6');
+        });
+        acts.insertBefore(ib, acts.firstChild);
+      }
+    });
+  };
+
+  // Remap controller actions for v1.5 (Start -> menu, Y -> info, X -> close_app, R1 -> topbar, L1 -> layout)
+  const _origKeyV15 = window.wisteriaNativeKey;
+  window.wisteriaNativeKey = function(action) {
+    if (splashEl && !splashEl.classList.contains('hide')) { hideSplash(); return; }
+    if (action === 'menu') {
+      if (startMenuModal.classList.contains('open')) closeStartMenu();
+      else if (!state.settingsOpen && !openFolderId && !state.launching && !tileInfoModal.classList.contains('open')) openStartMenu();
+      return;
+    }
+    if (startMenuModal.classList.contains('open')) {
+      if (action === 'up') { startMenuIdx = (startMenuIdx - 1 + START_MENU_ITEMS.length) % START_MENU_ITEMS.length; renderStartMenu(); AudioEngine.play('navigate'); }
+      else if (action === 'down') { startMenuIdx = (startMenuIdx + 1) % START_MENU_ITEMS.length; renderStartMenu(); AudioEngine.play('navigate'); }
+      else if (action === 'confirm') { const item = START_MENU_ITEMS[startMenuIdx]; closeStartMenu(); item.run(); }
+      else if (action === 'back') closeStartMenu();
+      return;
+    }
+    if (tileInfoModal.classList.contains('open')) { if (action === 'back') closeTileInfo(); return; }
+    if (closeAppModal.classList.contains('open')) { if (action === 'back') closeCloseAppDialog(); return; }
+    if (action === 'info' && !state.settingsOpen && !openFolderId && !state.launching) {
+      const t = state.tiles[state.selectedIndex];
+      if (t) openTileInfo(t.id);
+      return;
+    }
+    if (action === 'close_app' && !state.settingsOpen && !state.launching) {
+      openCloseAppDialog();
+      return;
+    }
+    _origKeyV15(action);
+  };
+
+  // Persist customTitles too
+  const _origSaveV15 = saveState;
+  saveState = function() {
+    const payload = JSON.stringify({
+      theme: state.theme, layout: state.layout, volume: state.volume,
+      bgmVolume: state.bgmVolume, bgmOn: state.bgmOn, rainOn: state.rainOn,
+      dimLevel: state.dimLevel, reduceMotion: state.reduceMotion, muted: state.muted,
+      autoHideTopBar: state.autoHideTopBar, showBrand: state.showBrand,
+      showSubtitle: state.showSubtitle, showHints: state.showHints,
+      showQuotes: state.showQuotes, customTiles: state.customTiles,
+      customTitles, tileOrder: state.tileOrder, favorites: state.favorites,
+      lastPlayed: state.lastPlayed, tileMappings, folders
+    });
+    if (hasNative && window.WisteriaNative.savePrefs) {
+      try { window.WisteriaNative.savePrefs(payload); } catch (_) {}
+    }
+    try { localStorage.setItem('wisteria_prefs_v1', payload); } catch (_) {}
+  };
+
+  // Refresh home row with Switch as folder + custom icons
   renderTiles();
 
   initScene();

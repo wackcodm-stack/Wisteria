@@ -1,18 +1,18 @@
 #!/bin/sh
 set -e
 
-echo "Applying Wisteria v1.4 update..."
+echo "Applying shire:3 v1.5 update..."
 
-if [ -d "/tmp/w14/WisteriaLauncher" ]; then
-  SRC="/tmp/w14/WisteriaLauncher"
+if [ -d "/tmp/w15/WisteriaLauncher" ]; then
+  SRC="/tmp/w15/WisteriaLauncher"
 elif [ -d "./WisteriaLauncher" ]; then
   SRC="./WisteriaLauncher"
 else
-  echo "ERROR: Extract WisteriaLauncher-Android-v1.4.zip first."
+  echo "ERROR: Extract Shire3Launcher-Android-v1.5.zip first."
   exit 1
 fi
 
-for f in app/build.gradle.kts app/proguard-rules.pro app/src/main/AndroidManifest.xml          app/src/main/kotlin/com/sam/wisteria/MainActivity.kt          app/src/main/assets/wisteria_launcher.html          app/src/main/assets/sounds/wisteria_bgm.wav          README.md u.sh; do
+for f in app/build.gradle.kts app/proguard-rules.pro app/src/main/AndroidManifest.xml          app/src/main/res/values/strings.xml          app/src/main/kotlin/com/sam/wisteria/MainActivity.kt          app/src/main/assets/wisteria_launcher.html          app/src/main/assets/sounds/wisteria_bgm.wav          README.md u.sh; do
   if [ -f "$SRC/$f" ]; then
     mkdir -p "$(dirname "$f")"
     cp "$SRC/$f" "$f"
@@ -27,6 +27,6 @@ fi
 chmod +x u.sh 2>/dev/null || true
 rm -f ./*.zip 2>/dev/null || true
 git add -A
-git commit -m "v1.4" || echo "No new changes to commit."
+git commit -m "v1.5" || echo "No new changes to commit."
 git push
-echo "Done! Check GitHub Actions for Wisteria-debug APK."
+echo "Done! Check GitHub Actions for shire:3 v1.5 (Wisteria-debug APK)."
