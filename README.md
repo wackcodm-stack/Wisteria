@@ -1,10 +1,17 @@
-# Wisteria Launcher v1.2 (Retroid Pocket 6)
+# Wisteria Launcher v1.3 — Vinland Cozy Edition (Retroid Pocket 6)
 
-A cozy, lavender-dusk standalone Android Home launcher built specifically for the **Retroid Pocket 6** (16:9, 1080p, 120Hz OLED).
+A serene, golden-hour Nordic / Vinland Saga-inspired standalone Android Home launcher with clean Nintendo Switch-like polish, tuned for the **Retroid Pocket 6** (16:9, 1080p, 120Hz OLED).
 
-## What's New in v1.2
-- **Even cleaner home screen:** Top-left **Wisteria** brand mark and bottom subtitle line are now hidden by default (toggleable inside **Settings → Show Brand Mark** and **Show Subtitle**).
-- **Collapsible auto-hiding top menu bar:** Tucks cleanly into a sleek frosted pull tab with clock. Open by tapping the pull tab, swiping down from the top edge, or pressing **Start / Select / Y**; auto-tucks after ~6s of inactivity (or pin open with **Auto-Hide Top Bar** in Settings).
-- **Smooth pop-out Volume Slider:** Tapping the speaker icon in the top pill glides open a frosted-lavender volume popover with a live master slider (`0–100%`) and quick mute button.
-- **Custom Global & Per-Tile/Folder Hover Songs:** Pick any MP3/WAV/FLAC/OGG via Android's native file picker; Wisteria copies it safely into internal storage (`filesDir/custom_audio/`), serves it locally at `https://wisteria.local/audio/`, and **crossfades (~450ms)** seamlessly between your global song and each tile or folder's custom hover track!
-- **All v1.1 features preserved:** Smooth touch swipe + snap-lock, custom folders + auto-detected **Android** games folder, built-in cozy BGM loop (`wisteria_bgm.wav`), hardware D-pad/A-B/L-R/Start controls, live battery/clock, and verified GitHub Actions workflow (`Wisteria-debug`).
+## What's New in v1.3
+- **Default Theme: Vinland Saga Cozy** — warm golden wheat/barley fields, swaying stalks, misty fjord peaks, drifting clouds & wind motes, plus a built-in **Theme Switcher** (**Vinland Cozy**, **Classic Wisteria**, **Nordic Dusk**).
+- **New Nordic-Acoustic BGM (`wisteria_bgm.wav`)** — gentle Dmaj9 / Bm7 / Gmaj7 / A6add9 harp & soft flute loop (~58 BPM).
+- **Enlarged Cocoon-Sized Top Status Pill** — clearly readable on the 1080p RP6 with `R1` badge, Wi-Fi icon, **battery %** (+ charging bolt), **clock**, and smooth expand/collapse quick bar.
+- **Two-Column Cocoon-Inspired Settings Overlay** — Appearance, Audio, Library & Layout, Controls & System with full D-pad/stick + A/B + touch support.
+- **Bonus Polish** — Custom Wallpaper picker, Tile Reorder (◀ / ▶) & Favorite Star Pin, last-played timestamps, quick Screen Dimmer slider inside the volume popover, and smoother 120Hz GPU-composited animations.
+- **Preserved from v1.2** — Hidden brand/subtitle/hints by default, pop-out Volume Slider, Custom Global & Per-Tile/Folder Hover Song crossfade, auto-detected **Android** games folder + custom folders, and verified `.github/workflows/build-apk.yml`.
+
+## Mobile-Friendly Codespace Update (`u.sh`)
+Upload `WisteriaLauncher-Android-v1.3.zip` to your repo root, then run:
+```sh
+unzip -o WisteriaLauncher-Android-v1.3.zip -d /tmp/w13 && sh /tmp/w13/WisteriaLauncher/u.sh
+```

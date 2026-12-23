@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
@@ -42,11 +44,15 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private val prefsName = "wisteria_launcher_prefs"
     private val audioPrefsKey = "custom_audio_map_json"
-    private val localAudioHost = "wisteria.local"
+    private val wallpaperPrefsKey = "custom_wallpaper_json"
+    private val localHost = "wisteria.local"
     private var pendingAudioTargetId: String? = null
 
     private val audioDir: File
         get() = File(filesDir, "custom_audio").apply { if (!exists()) mkdirs() }
+
+    private val wallpaperDir: File
+        get() = File(filesDir, "custom_wallpaper").apply { if (!exists()) mkdirs() }
 
     private val pickAudioLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -57,6 +63,13 @@ class MainActivity : AppCompatActivity() {
             handlePickedAudio(targetId, uri)
         }
 
+    private val pickWallpaperLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode != RESULT_OK) return@registerForActivityResult
+            val uri = result.data?.data ?: return@registerForActivityResult
+            handlePickedWallpaper(uri)
+        }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,7 +78,7 @@ class MainActivity : AppCompatActivity() {
         requestHighRefreshRate()
 
         webView = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#14101E"))
+            setBackgroundColor(Color.parseColor("#233342"))
             setLayerType(View.LAYER_TYPE_HARDWARE, null)
             isVerticalScrollBarEnabled = false
             isHorizontalScrollBarEnabled = false
@@ -91,55 +104,13 @@ class MainActivity : AppCompatActivity() {
                     request: WebResourceRequest?
                 ): WebResourceResponse? {
                     val uri = request?.url ?: return super.shouldInterceptRequest(view, request)
-                    if (uri.scheme == "https" && uri.host == localAudioHost &&
-                        uri.path?.startsWith("/audio/") == true
-                    ) {
-                        val fileName = uri.lastPathSegment ?: return null
-                        if (fileName.contains("..") || fileName.contains("/")) return null
-                        val file = File(audioDir, fileName)
-                        if (!file.exists() || !file.isFile) return null
-                        return try {
-                            val mime = guessAudioMime(file.name)
-                            val headers = mapOf(
-                                "Access-Control-Allow-Origin" to "*",
-                                "Accept-Ranges" to "bytes",
-                                "Cache-Control" to "public, max-age=31536000"
-                            )
-                            val rangeHeader = request.requestHeaders?.get("Range")
-                                ?: request.requestHeaders?.get("range")
-                            if (rangeHeader != null && rangeHeader.startsWith("bytes=")) {
-                                val totalLen = file.length()
-                                val parts = rangeHeader.removePrefix("bytes=").split("-")
-                                val start = parts.getOrNull(0)?.toLongOrNull() ?: 0L
-                                val end = parts.getOrNull(1)?.toLongOrNull()
-                                    ?.coerceAtMost(totalLen - 1) ?: (totalLen - 1)
-                                if (start in 0..end && start < totalLen) {
-                                    val stream = FileInputStream(file)
-                                    stream.skip(start)
-                                    val rangeHeaders = headers + mapOf(
-                                        "Content-Range" to "bytes $start-$end/$totalLen",
-                                        "Content-Length" to (end - start + 1).toString()
-                                    )
-                                    return WebResourceResponse(
-                                        mime,
-                                        null,
-                                        206,
-                                        "Partial Content",
-                                        rangeHeaders,
-                                        stream
-                                    )
-                                }
-                            }
-                            WebResourceResponse(
-                                mime,
-                                null,
-                                200,
-                                "OK",
-                                headers + mapOf("Content-Length" to file.length().toString()),
-                                FileInputStream(file)
-                            )
-                        } catch (_: Throwable) {
-                            null
+                    if (uri.scheme == "https" && uri.host == localHost) {
+                        val path = uri.path ?: ""
+                        if (path.startsWith("/audio/")) {
+                            return serveLocalFile(audioDir, uri.lastPathSegment, true, request)
+                        }
+                        if (path.startsWith("/wallpaper/")) {
+                            return serveLocalFile(wallpaperDir, uri.lastPathSegment, false, request)
                         }
                     }
                     return super.shouldInterceptRequest(view, request)
@@ -152,9 +123,63 @@ class MainActivity : AppCompatActivity() {
         setContentView(webView)
     }
 
+    private fun serveLocalFile(
+        dir: File,
+        fileName: String?,
+        isAudio: Boolean,
+        request: WebResourceRequest
+    ): WebResourceResponse? {
+        if (fileName.isNullOrBlank() || fileName.contains("..") || fileName.contains("/")) return null
+        val file = File(dir, fileName)
+        if (!file.exists() || !file.isFile) return null
+        return try {
+            val mime = if (isAudio) guessAudioMime(file.name) else guessImageMime(file.name)
+            val headers = mapOf(
+                "Access-Control-Allow-Origin" to "*",
+                "Accept-Ranges" to "bytes",
+                "Cache-Control" to "public, max-age=31536000"
+            )
+            if (isAudio) {
+                val rangeHeader = request.requestHeaders?.get("Range")
+                    ?: request.requestHeaders?.get("range")
+                if (rangeHeader != null && rangeHeader.startsWith("bytes=")) {
+                    val totalLen = file.length()
+                    val parts = rangeHeader.removePrefix("bytes=").split("-")
+                    val start = parts.getOrNull(0)?.toLongOrNull() ?: 0L
+                    val end = parts.getOrNull(1)?.toLongOrNull()
+                        ?.coerceAtMost(totalLen - 1) ?: (totalLen - 1)
+                    if (start in 0..end && start < totalLen) {
+                        val stream = FileInputStream(file)
+                        stream.skip(start)
+                        return WebResourceResponse(
+                            mime,
+                            null,
+                            206,
+                            "Partial Content",
+                            headers + mapOf(
+                                "Content-Range" to "bytes $start-$end/$totalLen",
+                                "Content-Length" to (end - start + 1).toString()
+                            ),
+                            stream
+                        )
+                    }
+                }
+            }
+            WebResourceResponse(
+                mime,
+                null,
+                200,
+                "OK",
+                headers + mapOf("Content-Length" to file.length().toString()),
+                FileInputStream(file)
+            )
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
     private fun guessAudioMime(name: String): String {
-        val ext = name.substringAfterLast('.', "").lowercase(Locale.getDefault())
-        return when (ext) {
+        return when (name.substringAfterLast('.', "").lowercase(Locale.getDefault())) {
             "mp3" -> "audio/mpeg"
             "wav" -> "audio/wav"
             "flac" -> "audio/flac"
@@ -166,7 +191,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun getDisplayName(uri: Uri): String {
+    private fun guessImageMime(name: String): String {
+        return when (name.substringAfterLast('.', "").lowercase(Locale.getDefault())) {
+            "png" -> "image/png"
+            "webp" -> "image/webp"
+            "gif" -> "image/gif"
+            else -> "image/jpeg"
+        }
+    }
+
+    private fun getDisplayName(uri: Uri, fallback: String): String {
         try {
             contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                 ?.use { cursor ->
@@ -179,35 +213,30 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
         } catch (_: Throwable) {}
-        return uri.lastPathSegment?.substringAfterLast('/') ?: "Custom Track"
+        return uri.lastPathSegment?.substringAfterLast('/') ?: fallback
     }
 
     private fun handlePickedAudio(targetId: String, uri: Uri) {
         Thread {
             try {
-                val displayName = getDisplayName(uri)
+                val displayName = getDisplayName(uri, "Custom Track")
                 val rawExt = displayName.substringAfterLast('.', "").lowercase(Locale.getDefault())
                 val safeExt = if (rawExt.matches(Regex("[a-z0-9]{2,5}"))) rawExt else "mp3"
                 val safeId = targetId.replace(Regex("[^a-zA-Z0-9_-]"), "_")
 
-                // Clean up any previous file for this targetId
                 val mapObj = loadAudioMapObj()
                 if (mapObj.has(targetId)) {
                     val oldFile = mapObj.optJSONObject(targetId)?.optString("fileName", "").orEmpty()
-                    if (oldFile.isNotEmpty()) {
-                        runCatching { File(audioDir, oldFile).delete() }
-                    }
+                    if (oldFile.isNotEmpty()) runCatching { File(audioDir, oldFile).delete() }
                 }
 
                 val outName = "${safeId}_${System.currentTimeMillis()}.$safeExt"
                 val outFile = File(audioDir, outName)
                 contentResolver.openInputStream(uri)?.use { input ->
-                    FileOutputStream(outFile).use { output ->
-                        input.copyTo(output, bufferSize = 16 * 1024)
-                    }
+                    FileOutputStream(outFile).use { output -> input.copyTo(output, 16 * 1024) }
                 } ?: return@Thread
 
-                val url = "https://$localAudioHost/audio/$outName"
+                val url = "https://$localHost/audio/$outName"
                 mapObj.put(targetId, JSONObject().apply {
                     put("url", url)
                     put("name", displayName)
@@ -215,13 +244,49 @@ class MainActivity : AppCompatActivity() {
                 })
                 saveAudioMapObj(mapObj)
 
-                val jsTarget = JSONObject.quote(targetId)
-                val jsUrl = JSONObject.quote(url)
-                val jsName = JSONObject.quote(displayName)
                 runOnUiThread {
                     if (::webView.isInitialized) {
                         webView.evaluateJavascript(
-                            "if(window.WisteriaAudioPicked) window.WisteriaAudioPicked($jsTarget, $jsUrl, $jsName);",
+                            "if(window.WisteriaAudioPicked) window.WisteriaAudioPicked(${JSONObject.quote(targetId)}, ${JSONObject.quote(url)}, ${JSONObject.quote(displayName)});",
+                            null
+                        )
+                    }
+                }
+            } catch (_: Throwable) {}
+        }.start()
+    }
+
+    private fun handlePickedWallpaper(uri: Uri) {
+        Thread {
+            try {
+                val displayName = getDisplayName(uri, "Custom Wallpaper")
+                val rawExt = displayName.substringAfterLast('.', "").lowercase(Locale.getDefault())
+                val safeExt = if (rawExt in listOf("jpg", "jpeg", "png", "webp", "gif")) rawExt else "jpg"
+
+                // Remove old wallpaper file
+                wallpaperDir.listFiles()?.forEach { runCatching { it.delete() } }
+
+                val outName = "bg_${System.currentTimeMillis()}.$safeExt"
+                val outFile = File(wallpaperDir, outName)
+                contentResolver.openInputStream(uri)?.use { input ->
+                    FileOutputStream(outFile).use { output -> input.copyTo(output, 16 * 1024) }
+                } ?: return@Thread
+
+                val url = "https://$localHost/wallpaper/$outName"
+                val obj = JSONObject().apply {
+                    put("url", url)
+                    put("name", displayName)
+                    put("fileName", outName)
+                }
+                getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+                    .edit()
+                    .putString(wallpaperPrefsKey, obj.toString())
+                    .apply()
+
+                runOnUiThread {
+                    if (::webView.isInitialized) {
+                        webView.evaluateJavascript(
+                            "if(window.WisteriaWallpaperPicked) window.WisteriaWallpaperPicked(${JSONObject.quote(url)}, ${JSONObject.quote(displayName)});",
                             null
                         )
                     }
@@ -233,11 +298,7 @@ class MainActivity : AppCompatActivity() {
     private fun loadAudioMapObj(): JSONObject {
         val raw = getSharedPreferences(prefsName, Context.MODE_PRIVATE)
             .getString(audioPrefsKey, "{}") ?: "{}"
-        return try {
-            JSONObject(raw)
-        } catch (_: Throwable) {
-            JSONObject()
-        }
+        return try { JSONObject(raw) } catch (_: Throwable) { JSONObject() }
     }
 
     private fun saveAudioMapObj(obj: JSONObject) {
@@ -245,6 +306,18 @@ class MainActivity : AppCompatActivity() {
             .edit()
             .putString(audioPrefsKey, obj.toString())
             .apply()
+    }
+
+    private fun isWifiConnected(): Boolean {
+        return try {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val network = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(network) ?: return false
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+        } catch (_: Throwable) {
+            false
+        }
     }
 
     override fun onResume() {
@@ -300,6 +373,8 @@ class MainActivity : AppCompatActivity() {
             val mappedAction = when (event.keyCode) {
                 KeyEvent.KEYCODE_DPAD_LEFT -> "left"
                 KeyEvent.KEYCODE_DPAD_RIGHT -> "right"
+                KeyEvent.KEYCODE_DPAD_UP -> "up"
+                KeyEvent.KEYCODE_DPAD_DOWN -> "down"
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_DPAD_CENTER -> "confirm"
                 KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK -> "back"
                 KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1 -> "layout"
@@ -343,12 +418,8 @@ class MainActivity : AppCompatActivity() {
             if (ai != null) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
                     ai.category == ApplicationInfo.CATEGORY_GAME
-                ) {
-                    return true
-                }
-                if ((ai.flags and ApplicationInfo.FLAG_IS_GAME) != 0) {
-                    return true
-                }
+                ) return true
+                if ((ai.flags and ApplicationInfo.FLAG_IS_GAME) != 0) return true
             }
             val hay = "$label $pkg".lowercase(Locale.getDefault())
             return knownGameKeywords.any { hay.contains(it) }
@@ -412,9 +483,7 @@ class MainActivity : AppCompatActivity() {
                 val mapObj = loadAudioMapObj()
                 if (mapObj.has(targetId)) {
                     val oldFile = mapObj.optJSONObject(targetId)?.optString("fileName", "").orEmpty()
-                    if (oldFile.isNotEmpty()) {
-                        runCatching { File(audioDir, oldFile).delete() }
-                    }
+                    if (oldFile.isNotEmpty()) runCatching { File(audioDir, oldFile).delete() }
                     mapObj.remove(targetId)
                     saveAudioMapObj(mapObj)
                 }
@@ -422,8 +491,36 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun getCustomAudioMap(): String {
-            return loadAudioMapObj().toString()
+        fun getCustomAudioMap(): String = loadAudioMapObj().toString()
+
+        @JavascriptInterface
+        fun pickWallpaper() {
+            runOnUiThread {
+                try {
+                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "image/*"
+                    }
+                    pickWallpaperLauncher.launch(intent)
+                } catch (_: Throwable) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun clearWallpaper() {
+            try {
+                wallpaperDir.listFiles()?.forEach { runCatching { it.delete() } }
+                getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+                    .edit()
+                    .remove(wallpaperPrefsKey)
+                    .apply()
+            } catch (_: Throwable) {}
+        }
+
+        @JavascriptInterface
+        fun getCustomWallpaper(): String {
+            return getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+                .getString(wallpaperPrefsKey, "{}") ?: "{}"
         }
 
         @JavascriptInterface
@@ -482,6 +579,7 @@ class MainActivity : AppCompatActivity() {
                 obj.put("battery", 80)
                 obj.put("charging", false)
             }
+            obj.put("wifi", isWifiConnected())
             obj.put("clock", SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date()))
             return obj.toString()
         }
